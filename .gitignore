@@ -25,3 +25,5 @@ Data/Lesson33_WGCNA_results.RData
 Data/Lesson33_hub_genes.RData
 Data/Lesson36_models.RData
 Data/transcriptomic_subtypes.RData
+.venv-lesson37/
+__pycache__/

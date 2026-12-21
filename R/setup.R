@@ -87,7 +87,7 @@ viz_packages <- c(
 # ML and advanced modeling packages
 ml_packages <- c(
   "randomForest", "e1071", "caret", "pROC", "rpart", "rpart.plot",
-  "glmnet", "randomForestSRC", "rms", "timeROC", "dcurves", "MatchIt", "cobalt", "tableone"
+  "glmnet", "randomForestSRC", "xgboost", "riskRegression", "rms", "timeROC", "dcurves", "MatchIt", "cobalt", "tableone"
 )
 
 # Combine all packages
