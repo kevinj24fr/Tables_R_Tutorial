@@ -8,8 +8,10 @@ Requires the CGGA 693 clinical and RSEM files ([Data/README.md](../Data/README.m
 
 ```bash
 uv venv --python 3.12 .venv-lesson37
-uv pip install --python .venv-lesson37/bin/python -r python/requirements.txt
+uv pip install --python .venv-lesson37/bin/python -r python/requirements.txt --override python/overrides.txt
 ```
+
+The override is needed because the two packages ask for different PyTorch versions. SurvPFN gives the same predictions with both.
 
 Without Python, the script runs the other models only. All computation is local. The only download is the model weights.
 

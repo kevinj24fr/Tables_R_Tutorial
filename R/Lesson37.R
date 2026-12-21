@@ -20,7 +20,8 @@
 #' Needs the CGGA 693 clinical and RSEM files (Data/README.md). The pretrained
 #' models also need Python 3.12:
 #'   uv venv --python 3.12 .venv-lesson37
-#'   uv pip install --python .venv-lesson37/bin/python -r python/requirements.txt
+#'   uv pip install --python .venv-lesson37/bin/python -r python/requirements.txt \
+#'     --override python/overrides.txt
 #' Without it the lesson runs the other models only.
 
 source("R/utils.R")

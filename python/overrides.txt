@@ -1,0 +1,2 @@
+# A dependency of SurvPFN pins torch 2.9. SurvivalPFN needs 2.15 or later.
+torch==2.16.0

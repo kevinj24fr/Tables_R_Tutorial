@@ -1,3 +1,11 @@
-# Python 3.12 or later. Used by Lesson 37 only.
+# Python 3.12 or later. Used by Lesson 37 only. Versions used for the results.
+# Install with: uv pip install -r python/requirements.txt --override python/overrides.txt
 survivalpfn==0.1.0
 survpfn @ git+https://github.com/genepi-freiburg/SurvPFN.git@4f26fe31efd811f546a6a3a12acd28293828ca7e
+torch==2.16.0
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+scikit-survival==0.28.0
+pandas==3.1.2
+huggingface-hub==2.8.0
