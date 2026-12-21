@@ -181,6 +181,6 @@ cat("Next steps:\n")
 cat("1. Make sure your working directory contains the Data/ folder\n")
 cat("2. Open R/Lesson1.R in RStudio\n")
 cat("3. Follow along with the comments and complete practice tasks\n")
-cat("4. Check progress_tracker.md to track your learning\n\n")
+cat("4. Read the guide for each lesson in docs/\n\n")
 
 cat("Happy learning! \n") 

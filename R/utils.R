@@ -370,3 +370,90 @@ plot_expression_pca <- function(log_expr, clinical_df, color_by, pcs = c(1, 2), 
     ggplot2::labs(x = paste0("PC", pcs[1], " (", pct[pcs[1]], "%)"),
                   y = paste0("PC", pcs[2], " (", pct[pcs[2]], "%)"), color = color_by)
 }
+
+# --- Two-Cohort and Prediction Helpers (Lessons 38 to 40) ---
+
+#' @title Development and External Cohort with the Same Coding
+#' @description CGGA 325 for development, CGGA 693 as external cohort. Complete
+#'   cases for age, grade, IDH, 1p/19q and MGMT, with survival above zero.
+#' @param expression Also return log2 expression for genes present in both
+#'   cohorts, z-scored within each cohort (patients x genes).
+#' @return A list with `dev` and `ext`; each holds `y` (time, event), `x`
+#'   (numeric clinical predictors), `type` and `z` (expression).
+load_cohort_pair <- function(expression = TRUE) {
+  ext_raw <- read.delim(validation_file("CGGA.mRNAseq_693_clinical.20200506.txt"),
+                        check.names = FALSE, na.strings = c("NA", ""))
+  names(ext_raw)[grepl("^Censor", names(ext_raw))] <- "Censor"
+  dev_raw <- as.data.frame(suppressWarnings(load_clinical_data()))
+  prepare <- function(d) {
+    vars <- c("OS", "Censor", "Age", "Grade", "IDH_mutation_status",
+              "1p19q_codeletion_status", "MGMTp_methylation_status")
+    d <- d[stats::complete.cases(d[, vars]) & d$OS > 0, ]
+    list(id = d$CGGA_ID,
+         y = data.frame(time = as.numeric(d$OS), event = as.numeric(d$Censor)),
+         x = data.frame(age = as.numeric(d$Age),
+                        grade3 = as.numeric(d$Grade == "WHO III"),
+                        grade4 = as.numeric(d$Grade == "WHO IV"),
+                        idh_wt = as.numeric(d$IDH_mutation_status == "Wildtype"),
+                        codel = as.numeric(d$`1p19q_codeletion_status` == "Codel"),
+                        mgmt_unmeth = as.numeric(d$MGMTp_methylation_status == "un-methylated")),
+         type = classify_glioma(d$IDH_mutation_status, d$`1p19q_codeletion_status`),
+         grade = as.character(d$Grade))
+  }
+  pair <- list(dev = prepare(dev_raw), ext = prepare(ext_raw))
+  stopifnot(length(intersect(pair$dev$id, pair$ext$id)) == 0)
+  if (expression) {
+    read <- function(path, ids) log2(as.matrix(load_rnaseq_data(path)[, ids]) + 1)
+    e1 <- read("Data/CGGA.mRNAseq_325.RSEM.20200506.txt", pair$dev$id)
+    e2 <- read(validation_file("CGGA.mRNAseq_693.RSEM-genes.20200506.txt"), pair$ext$id)
+    genes <- intersect(rownames(e1), rownames(e2))
+    genes <- genes[rowMeans(e1[genes, ] > 1) >= 0.1 & apply(e2[genes, ], 1, stats::sd) > 0]
+    pair$dev$z <- scale(t(e1[genes, ]))
+    pair$ext$z <- scale(t(e2[genes, ]))
+  }
+  pair
+}
+
+#' @title Univariable Cox Score Test for Every Gene
+#' @description The score test needs no model fitting, so 20,000 genes take
+#'   about a second. Breslow handling of ties.
+#' @param z Expression matrix, patients x genes.
+#' @return A z-statistic per gene; positive means higher expression, higher risk.
+cox_score_test <- function(z, time, event) {
+  o <- order(-time)
+  z <- z[o, , drop = FALSE]; time <- time[o]; event <- event[o] == 1
+  last <- findInterval(-time, -time)          # last patient still at risk, ties included
+  s1 <- apply(z, 2, cumsum)[last[event], , drop = FALSE] / last[event]
+  s2 <- apply(z^2, 2, cumsum)[last[event], , drop = FALSE] / last[event]
+  colSums(z[event, , drop = FALSE] - s1) / sqrt(colSums(s2 - s1^2))
+}
+
+#' @title Ridge Cox Model with a Fixed Penalty
+#' @description Equals a normal prior with standard deviation `prior_sd` on each
+#'   log hazard ratio. A fixed penalty treats every gene set the same way.
+#'   Newton's method with step halving. Stops with an error if it does not
+#'   converge: `glmnet` with a single penalty can return zeros without one.
+#' @return Coefficients for the columns of `z`.
+ridge_cox <- function(z, time, event, prior_sd = 0.25) {
+  o <- order(-time); z <- as.matrix(z)[o, , drop = FALSE]; time <- time[o]; event <- event[o] == 1
+  last <- findInterval(-time, -time)[event]   # end of each death's risk set
+  pen <- 1 / prior_sd^2; b <- numeric(ncol(z)); observed <- colSums(z[event, , drop = FALSE])
+  objective <- function(b) {
+    eta <- drop(z %*% b)
+    sum(eta[event]) - sum(log(cumsum(exp(eta))[last])) - pen * sum(b^2) / 2
+  }
+  value <- objective(b)
+  for (iteration in 1:50) {
+    w <- exp(drop(z %*% b)); s0 <- cumsum(w)[last]
+    m <- apply(z * w, 2, cumsum)[last, , drop = FALSE] / s0
+    at <- rev(cumsum(rev(tabulate(last, length(w)) * replace(numeric(length(w)), last, 1 / s0))))
+    gradient <- observed - colSums(m) - pen * b
+    hessian <- crossprod(z * sqrt(w * at)) - crossprod(m) + diag(pen, ncol(z))
+    step <- solve(hessian, gradient)
+    if (sum(step * gradient) < 1e-10) return(unname(b))
+    k <- 1
+    while (!isTRUE(objective(b + k * step) >= value) && k > 1e-6) k <- k / 2
+    b <- b + k * step; value <- objective(b)
+  }
+  stop("ridge_cox did not converge.")
+}

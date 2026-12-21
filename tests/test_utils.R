@@ -58,3 +58,28 @@ test_that("cox_table reports each coefficient under its own name", {
   expect_equal(tab$Term, c("GradeWHO III", "GradeWHO IV"))
   expect_equal(tab$HR, unname(exp(coef(fit))))
 })
+
+test_that("cox_score_test matches coxph", {
+  set.seed(1)
+  z <- matrix(rnorm(600), 100, dimnames = list(NULL, letters[1:6]))
+  time <- ceiling(rexp(100) * 10); event <- rbinom(100, 1, 0.7)   # with ties
+  s <- cox_score_test(z, time, event)
+  for (g in 1:6) {
+    fit <- survival::coxph(survival::Surv(time, event) ~ z[, g], ties = "breslow")
+    expect_equal(unname(s[g]^2), unname(fit$score), tolerance = 1e-6)
+    expect_equal(sign(unname(s[g])), sign(unname(coef(fit))))
+  }
+})
+
+test_that("ridge_cox matches the ridge penalty in coxph, also for large gene sets", {
+  set.seed(2)
+  for (p in c(1, 5, 150)) {
+    z <- matrix(rnorm(200 * p), 200)
+    time <- ceiling(20 * rexp(200, exp(z[, 1] * 0.5))); event <- rbinom(200, 1, 0.8)   # with ties
+    b <- ridge_cox(z, time, event, prior_sd = 0.25)
+    ref <- survival::coxph(survival::Surv(time, event) ~ survival::ridge(z, theta = 16, scale = FALSE),
+                           ties = "breslow", control = survival::coxph.control(eps = 1e-11, iter.max = 100))
+    expect_equal(b, unname(coef(ref)), tolerance = 1e-4)
+    expect_true(any(b != 0))
+  }
+})
