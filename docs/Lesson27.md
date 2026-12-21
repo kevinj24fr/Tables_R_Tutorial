@@ -1,52 +1,42 @@
-# Lesson 27: Scoring Samples for Known Gene Signatures (ssGSEA)
+# Lesson 27: Scoring Gene Signatures per Patient
 
-## Objective
-To learn how to score individual patient samples against established gene signatures using single-sample Gene Set Enrichment Analysis (ssGSEA). This is the foundation for translating published molecular findings to your own data.
+Script: [`R/Lesson27.R`](../R/Lesson27.R). Run from the project root with `Rscript R/Lesson27.R`.
 
-## The Problem: Bridging Discovery and Application
+**Question.** How strongly does each tumor express a known program?
 
-Published studies constantly define new gene signatures - "inflammatory response," "cell cycle activity," "mesenchymal GBM subtype." These signatures represent distilled biological knowledge. But how do you apply them to YOUR patients?
+## Method
 
-You could manually check each gene, but signatures often contain 50-200 genes. You need a method that:
-- Converts a gene list into a single score per patient
-- Works regardless of how many signature genes are in your data
-- Produces comparable scores across patients
+Single-sample GSEA ([1](#references)) ranks genes within each sample and returns one score per gene set and patient. The implementation is in the GSVA package ([2](#references)). The sets are the 50 Hallmark collections ([3](#references)). A median of 92% of the genes in each set are present in the data.
 
-## The Solution: ssGSEA
+## Result
 
-Single-sample GSEA (ssGSEA) solves this by computing an enrichment score for each gene set in each sample independently:
+Signatures that differ most by IDH status include coagulation, epithelial-mesenchymal transition and angiogenesis, all higher in IDH-wildtype, and Hedgehog signaling, higher in IDH-mutant.
 
-1. **Rank genes within each sample** by their expression level
-2. **Walk through the ranked list**, increasing the score when you hit a signature gene
-3. **The final score** reflects whether signature genes are enriched among highly-expressed genes
+Hazard ratio per standard deviation, unadjusted:
 
-Unlike standard GSEA (which compares groups), ssGSEA gives you a **per-patient score** - essential for clinical applications.
+| Signature | HR | 95% CI |
+|---|---|---|
+| Epithelial-mesenchymal transition | 1.97 | 1.73 to 2.24 |
+| Apoptosis | 2.01 | 1.76 to 2.30 |
+| Glycolysis | 1.92 | 1.70 to 2.18 |
+| Hedgehog signaling | 0.56 | 0.49 to 0.64 |
 
-## The Hallmark Collection
+## Interpretation
 
-This lesson uses the MSigDB Hallmark collection - 50 well-defined gene sets representing:
-- Cancer hallmarks (EMT, angiogenesis, glycolysis)
-- Signaling pathways (p53, KRAS, Notch)
-- Immune processes (inflammatory response, interferon)
-- Metabolic states (oxidative phosphorylation, fatty acid metabolism)
+Many unrelated signatures have a hazard ratio near 2. They are correlated and follow grade and IDH status. A significant signature is the default in glioma, as it is in breast cancer ([4](#references)). Test it against clinical variables and against random gene sets of the same size.
 
-These are consensus signatures, curated to reduce redundancy and noise.
+## Limits
 
-## Key Outputs
+- Scores depend on the genes measured and on the other samples when normalized. Do not compare raw values across studies.
+- A high score reflects transcript abundance, not pathway activity.
 
-1. **Signature-IDH comparison:** Which pathways differ between IDH-mutant and IDH-wildtype tumors? Expect EMT, angiogenesis, and inflammation to be higher in IDH-wildtype (the aggressive phenotype).
+## References
 
-2. **Prognostic signatures:** Which pathway scores predict survival? Hazard ratios tell you the risk per 1 SD increase in signature score.
+1. Barbie DA, et al. Systematic RNA interference reveals that oncogenic KRAS-driven cancers require TBK1. *Nature* 2009;462:108-112. [doi:10.1038/nature08460](https://doi.org/10.1038/nature08460)
+2. Hänzelmann S, Castelo R, Guinney J. GSVA: gene set variation analysis for microarray and RNA-seq data. *BMC Bioinformatics* 2013;14:7. [doi:10.1186/1471-2105-14-7](https://doi.org/10.1186/1471-2105-14-7)
+3. Liberzon A, et al. The Molecular Signatures Database hallmark gene set collection. *Cell Syst* 2015;1:417-425. [doi:10.1016/j.cels.2015.12.004](https://doi.org/10.1016/j.cels.2015.12.004)
+4. Venet D, Dumont JE, Detours V. Most random gene expression signatures are significantly associated with breast cancer outcome. *PLoS Comput Biol* 2011;7:e1002240. [doi:10.1371/journal.pcbi.1002240](https://doi.org/10.1371/journal.pcbi.1002240)
 
-3. **Correlation heatmap:** How do signatures relate to each other? Correlated signatures often represent related biology.
+---
 
-## Clinical Relevance
-
-- Apply ANY published gene signature to your patients
-- Compare your cohort with published studies using the same signatures
-- Build pathway-level biomarkers (more robust than single genes)
-- Foundation for precision medicine: "This patient has high EMT activity"
-
-## What You Learn
-
-After this lesson, you can take a gene signature from any paper and score your patients. This is the translation layer between discovery science and clinical application.
+[Previous: Clinical Meaning of the Subtypes](Lesson26.md) | [Next: Time-Dependent AUC](Lesson28.md)

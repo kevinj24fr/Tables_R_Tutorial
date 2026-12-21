@@ -1,33 +1,35 @@
-# Lesson 18: Model Validation with a Train-Test Split
+# Lesson 18: Validation with a Train-Test Split
 
-## Objective
-This lesson addresses the single most important concept in building predictive models: **validation**. We will demonstrate why evaluating a model on the same data it was trained on (as in Lesson 17) is misleading, and how to correctly assess its performance using a **train-test split**.
+Script: [`R/Lesson18.R`](../R/Lesson18.R). Run from the project root with `Rscript R/Lesson18.R`.
 
-## The Critical Problem: Overfitting, or the "Open-Book Exam"
+**Question.** How well does the model work in patients it has not seen?
 
-Imagine you are a student preparing for a final exam.
+## Method
 
-**The Lesson 17 Approach:** The professor gives you the exact exam questions and the answer key beforehand. You study by memorizing the answers. When you take the exam, you get a perfect score, 100%. Does this mean you have mastered the subject? No. It only means you are good at memorizing. You would likely fail a different exam with new questions.
+The 290 complete cases are split into 203 training and 87 test patients. The model, and the cut-offs for risk groups, come from the training set only. Imputing before a split would let test patients influence training, so this lesson uses complete cases.
 
-This is **overfitting**. The model we built in Lesson 17 was "tested" on the same data it was "trained" on. The resulting Kaplan-Meier plot looked fantastic, with a wide, clean separation between risk groups. But like the student with the answer key, this performance was optimistically biased and tells us nothing about how the model would perform on *new* patients.
+## Result
 
-## The Solution: The Train-Test Split, or the "Closed-Book Exam"
+| | C-index |
+|---|---|
+| Training set | 0.722 |
+| Test set | 0.728 |
 
-A fair test of knowledge is a "closed-book exam" where the student has to answer questions they haven't seen before.
+The C-index ([1](#references)) is the probability that, of two comparable patients, the one with the higher predicted risk dies first. A value of 0.5 is chance.
 
-**The Lesson 18 Approach:** This is precisely what we do with a train-test split.
-1.  **Split the Data:** We randomly divide our entire patient cohort into two groups:
-    *   **Training Set (70%):** This is the "study material." The model is built using only these patients, learning the relationships between age, grade, IDH status, etc., and survival.
-    *   **Testing Set (30%):** This is the "final exam." These patients are kept completely separate and are never seen by the model during training.
-2.  **Train the Model:** We build our Cox proportional hazards model using *only* the training set.
-3.  **Test the Model:** We take the trained model and use it to predict risk scores for the patients in the test set. We then see if the model can successfully separate the test set patients into low-, medium-, and high-risk groups.
+The test value exceeds the training value. This is not evidence of an unusually good model. It shows how noisy a test set of 87 patients is.
 
-## Interpreting the Validated Result
+## Limits
 
-The Kaplan-Meier plot generated in Lesson 18, `Lesson18_KM_by_Risk_Test_Set.pdf`, shows the model's performance on the unseen test data.
+- A single split is an unstable way to validate in small samples. Bootstrap validation is preferred ([2](#references)). See Lesson 30.
+- `concordance()` in R assumes that a higher score means longer survival. For a risk score use `reverse = TRUE`, or the helper `c_index()`. Without it a good model appears to score below 0.5.
+- A random split is internal validation. Lesson 34 uses a separate cohort.
 
--   **Why it's More Honest:** This plot is the true measure of the model's value. It shows how well the model *generalizes* to new data.
--   **What to Expect:** The separation between the curves in the validated plot (Lesson 18) will almost always be less dramatic than in the overfit plot (Lesson 17). This is normal and expected. The goal is not to have the most beautiful-looking plot, but the most **honest and reliable** one.
--   **The Goal of Validation:** If we still see a clear and significant separation between the risk groups in our test set—as we do in our result—we can be much more confident that our model has captured a real biological signal and has genuine prognostic power.
+## References
 
-By following this train-test methodology, we move from a simple exploratory analysis to a rigorous, scientifically valid assessment of a predictive model.
+1. Harrell FE, Lee KL, Mark DB. Multivariable prognostic models: issues in developing models, evaluating assumptions and adequacy, and measuring and reducing errors. *Stat Med* 1996;15:361-387. [doi:10.1002/(SICI)1097-0258(19960229)15:4&lt;361::AID-SIM168&gt;3.0.CO;2-4](https://doi.org/10.1002/%28SICI%291097-0258%2819960229%2915:4%3C361::AID-SIM168%3E3.0.CO;2-4)
+2. Steyerberg EW, et al. Internal validation of predictive models. *J Clin Epidemiol* 2001;54:774-781. [doi:10.1016/S0895-4356(01)00341-9](https://doi.org/10.1016/S0895-4356%2801%2900341-9)
+
+---
+
+[Previous: A Point-Based Prognostic Score](Lesson17.md) | [Next: Principal Component Analysis of Expression Data](Lesson19.md)

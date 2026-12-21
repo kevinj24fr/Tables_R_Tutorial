@@ -1,57 +1,38 @@
-# Lesson 28: Time-Dependent AUC for Prognostic Model Evaluation
+# Lesson 28: Time-Dependent AUC
 
-## Objective
-To learn how to properly evaluate prognostic models using time-dependent ROC curves and AUC, rather than relying solely on Kaplan-Meier curve separation and p-values.
+Script: [`R/Lesson28.R`](../R/Lesson28.R). Run from the project root with `Rscript R/Lesson28.R`.
 
-## The Problem: P-values Don't Tell You How Good Your Model Is
+**Question.** How well does the model discriminate at a given time?
 
-In previous lessons, we built prognostic models and evaluated them by:
-- Looking at whether KM curves separate
-- Checking if the log-rank p-value is significant
+## Method
 
-But a p-value of 0.001 could come from:
-- A model with AUC 0.65 (barely better than random)
-- A model with AUC 0.90 (excellent discrimination)
+At time *t*, patients who have died are cases and those still alive are controls ([1](#references)). The `timeROC` package corrects for censoring by inverse probability weighting and provides confidence intervals ([2](#references)).
 
-**Significance is not the same as performance.**
+## Result
 
-## Why Standard ROC Doesn't Work for Survival Data
+Model with age, grade, IDH and MGMT:
 
-In binary classification (disease yes/no), ROC curves are straightforward - you know the true outcome for everyone. But survival data has two complications:
+| Time | AUC | 95% CI |
+|---|---|---|
+| 1 year | 0.78 | 0.73 to 0.83 |
+| 2 years | 0.86 | 0.82 to 0.91 |
+| 3 years | 0.87 | 0.83 to 0.91 |
+| 5 years | 0.88 | 0.84 to 0.92 |
 
-1. **Outcome depends on time:** A patient "alive" at 1 year might be dead at 3 years
-2. **Censoring:** Some patients are lost to follow-up - we don't know their final outcome
+**These values are apparent.** The model was fitted and evaluated in the same patients.
 
-The solution is **time-dependent ROC curves**, which ask: "At time t, how well does my model discriminate between patients who will have an event versus those who won't?"
+## Limits
 
-## Interpreting Time-Dependent AUC
+- Choose the time horizon before looking at the results.
+- Labels such as "good above 0.8" have no scientific basis. The required performance depends on the decision.
+- AUC measures ranking only. A model can rank well and still give wrong probabilities (Lesson 29).
+- The C-index and the AUC at a fixed time answer different questions and are not interchangeable.
 
-- **AUC = 0.5:** Model is no better than random guessing
-- **AUC = 0.7:** Acceptable discrimination
-- **AUC = 0.8:** Good discrimination
-- **AUC > 0.85:** Excellent discrimination
+## References
 
-The AUC answers: "If I pick two random patients, one who dies and one who survives to time t, what's the probability my model correctly identifies which is which?"
+1. Heagerty PJ, Lumley T, Pepe MS. Time-dependent ROC curves for censored survival data and a diagnostic marker. *Biometrics* 2000;56:337-344. [doi:10.1111/j.0006-341X.2000.00337.x](https://doi.org/10.1111/j.0006-341X.2000.00337.x)
+2. Blanche P, et al. Estimating and comparing time-dependent areas under receiver operating characteristic curves for censored event times with competing risks. *Stat Med* 2013;32:5381-5397. [doi:10.1002/sim.5958](https://doi.org/10.1002/sim.5958)
 
-## AUC Changes Over Time
+---
 
-A key insight from this lesson: **model performance varies with time horizon**.
-
-A model might have:
-- AUC = 0.70 at 1 year (acceptable)
-- AUC = 0.85 at 3 years (excellent)
-
-This isn't a contradiction - it means the model predicts long-term survival better than short-term. Clinically important: the same model gives you different confidence depending on when you're making predictions.
-
-## The C-Index
-
-Harrell's C-index is a related measure - the overall concordance probability across all time points. It's a single number summary, while time-dependent AUC shows you the trajectory.
-
-Report both: C-index for quick comparison, time-dependent AUC for the full picture.
-
-## Clinical Relevance
-
-- Answers: "How often will my model correctly rank patients by risk?"
-- Essential for regulatory approval of prognostic biomarkers
-- Reviewers expect time-dependent AUC in prognostic model papers
-- Enables honest comparison between competing models
+[Previous: Scoring Gene Signatures per Patient](Lesson27.md) | [Next: Calibration](Lesson29.md)

@@ -1,65 +1,39 @@
 # Lesson 30: Bootstrap Internal Validation
 
-## Objective
-To learn how to obtain optimism-corrected performance estimates using bootstrap resampling - a more sophisticated alternative to simple train/test splits.
+Script: [`R/Lesson30.R`](../R/Lesson30.R). Run from the project root with `Rscript R/Lesson30.R`.
 
-## The Problem with Train-Test Splits
+**Question.** How much of the measured performance is overfitting?
 
-In Lesson 18, we used a 70/30 train-test split. This approach has limitations:
+## Method
 
-1. **Small test set:** With 325 patients split 70/30, the test set is only ~98 patients
-2. **Instability:** Results vary substantially with different random splits
-3. **Wasted data:** 30% of data isn't used for model fitting
-4. **Single estimate:** One split doesn't capture performance variability
+For each of 200 bootstrap samples, refit the model, then measure performance in the bootstrap sample and in the original data. The mean difference is the optimism. Subtract it from the apparent performance. The bootstrap uses all patients and gives more stable estimates than a split ([1](#references)).
 
-This lesson demonstrates the problem: running 20 different random splits produces C-index estimates ranging from 0.24 to 0.32 - a 7% spread purely due to which patients ended up in the test set.
+## Result
 
-## The Bootstrap Solution
+290 complete cases:
 
-Bootstrap validation solves these problems:
+| Estimate | C-index |
+|---|---|
+| Apparent | 0.721 |
+| Optimism | 0.006 |
+| **Corrected** | **0.714** |
+| Twenty random 70/30 splits, mean (range) | 0.711 (0.665 to 0.757) |
 
-For each of B iterations (typically 200-500):
-1. Draw a bootstrap sample (n patients WITH replacement)
-2. Fit the model to the bootstrap sample
-3. Evaluate on bootstrap sample (apparent performance)
-4. Evaluate SAME model on original data (test performance)
-5. Optimism = apparent - test
+The corrected calibration slope is 0.94. A slope below 1 means predictions are slightly too extreme.
 
-Final: Corrected = Original apparent - Average(Optimism)
+The split results range over 0.09 for the same model and data. A single split could have reported either end.
 
-## Why It Works
+## Requirements
 
-- Bootstrap sample mimics "training data" (has overlap with original)
-- Original data mimics "new patients" for the bootstrap model
-- The difference quantifies how much we overfit
-- Uses ALL data efficiently - no data is "wasted"
+- Repeat **every** modelling step in each bootstrap sample, including variable selection and tuning. Otherwise the optimism is underestimated.
+- With missing data, impute within the resampling loop.
+- Plan the sample size before starting. Published criteria target small optimism and precise risk estimates ([2](#references)).
 
-## Key Outputs
+## References
 
-The `validate()` function from the `rms` package returns:
+1. Steyerberg EW, et al. Internal validation of predictive models. *J Clin Epidemiol* 2001;54:774-781. [doi:10.1016/S0895-4356(01)00341-9](https://doi.org/10.1016/S0895-4356%2801%2900341-9)
+2. Riley RD, et al. Calculating the sample size required for developing a clinical prediction model. *BMJ* 2020;368:m441. [doi:10.1136/bmj.m441](https://doi.org/10.1136/bmj.m441)
 
-- **Dxy:** Somers' D (related to C-index: C = 0.5 + Dxy/2)
-- **Slope:** Calibration slope (1 = perfect; <1 means predictions too extreme)
-- **index.orig:** Apparent performance (optimistic)
-- **optimism:** How much apparent performance overestimates true performance
-- **index.corrected:** Honest, optimism-corrected estimate
+---
 
-## Interpreting Optimism
-
-Small optimism (< 0.02) suggests:
-- Simple model relative to sample size
-- Strong signal (not fitting noise)
-- Model likely to generalize well
-
-Large optimism (> 0.05) suggests:
-- Overfitting
-- Need more data or simpler model
-- Consider penalization (ridge, LASSO)
-
-## Clinical Relevance
-
-- Internal validation is required before clinical use
-- Bootstrap is accepted by TRIPOD guidelines for prediction models
-- The calibration slope tells you if coefficient shrinkage is needed
-- Provides stable, reproducible performance estimates
-- External validation (new data) remains the ultimate test
+[Previous: Calibration](Lesson29.md) | [Next: Propensity Score Matching and Its Limits](Lesson31.md)

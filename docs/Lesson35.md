@@ -1,83 +1,42 @@
-# Lesson 35: Decision Curve Analysis - Clinical Utility
+# Lesson 35: Decision Curve Analysis
 
-## Objective
-To learn how to assess the clinical utility of a prognostic model using Decision Curve Analysis (DCA). This goes beyond discrimination (AUC) to answer: "Would using this model help patients?"
+Script: [`R/Lesson35.R`](../R/Lesson35.R). Run from the project root with `Rscript R/Lesson35.R`.
 
-## Why DCA Matters
+**Question.** Would using the model lead to better decisions?
 
-A model can have high AUC but still not be useful clinically. DCA answers the question every clinician asks:
+Requires the CGGA 693 clinical file. See [Data/README.md](../Data/README.md).
 
-**"If I use this model to make treatment decisions, will my patients be better off?"**
+## Method
 
-## The Clinical Scenario
+Net benefit weighs true positives against false positives at a chosen risk threshold ([1](#references)):
 
-Consider deciding whether to give aggressive chemotherapy:
+`net benefit = TP/n - FP/n * threshold / (1 - threshold)`
 
-1. **TREAT ALL**: Give chemo to everyone
-   - Catches all high-risk patients
-   - But overtreats low-risk patients (toxicity)
+The threshold expresses how many unnecessary interventions are acceptable to avoid one missed event. A model is useful where its curve lies above both "treat all" and "treat none".
 
-2. **TREAT NONE**: Don't give aggressive treatment
-   - No overtreatment
-   - But misses all high-risk patients
+## Result
 
-3. **USE THE MODEL**: Treat only if predicted risk exceeds threshold
-   - Balance benefit and harm
-   - Selective treatment based on individual risk
+Net benefit for death within two years, development cohort:
 
-## Net Benefit
+| Threshold | Treat all | Grade only | Full model |
+|---|---|---|---|
+| 0.3 | 0.270 | **0.374** | 0.370 |
+| 0.5 | -0.037 | 0.264 | **0.278** |
+| 0.7 | -0.729 | **0.142** | 0.136 |
 
-Net Benefit quantifies the tradeoff between true positives and false positives:
+The AUC is 0.865 for the full model and 0.842 for grade alone. In net benefit the two are nearly equal, and grade alone is slightly better at two of three thresholds. **The additional variables add little to the decision.**
 
-```
-Net Benefit = (TP/N) - (FP/N) * w
-where w = threshold / (1 - threshold)
-```
+## Limits
 
-Higher net benefit = more patients helped by using the strategy.
+- These figures come from the development data. The script also plots the external cohort.
+- Patients censored before two years are excluded here. Extensions of the method handle censoring directly ([2](#references)); use `dcurves::dca()` with a `Surv()` outcome.
+- Net benefit needs a real decision. Name the intervention and the range of reasonable thresholds in advance.
 
-## Reading the Decision Curve
+## References
 
-**X-axis**: Threshold probability for treatment decision
-- "At what risk level do I intervene?"
+1. Vickers AJ, Elkin EB. Decision curve analysis: a novel method for evaluating prediction models. *Med Decis Making* 2006;26:565-574. [doi:10.1177/0272989X06295361](https://doi.org/10.1177/0272989X06295361)
+2. Vickers AJ, et al. Extensions to decision curve analysis, a novel method for evaluating diagnostic tests, prediction models and molecular markers. *BMC Med Inform Decis Mak* 2008;8:53. [doi:10.1186/1472-6947-8-53](https://doi.org/10.1186/1472-6947-8-53)
 
-**Y-axis**: Net Benefit
-- Higher is better
+---
 
-**The curves**:
-- **Treat All**: Net benefit if you treat everyone
-- **Treat None**: Always 0 (no benefit, no harm)
-- **Model curves**: Net benefit using each model
-
-## Key Interpretation
-
-A model is clinically useful if its curve is **ABOVE both** "Treat All" and "Treat None" at clinically relevant thresholds.
-
-## Results in This Dataset
-
-| Threshold | Treat All | Full Model | Grade Only | IDH Only |
-|-----------|-----------|------------|------------|----------|
-| 30% | 0.27 | 0.37 | 0.37 | 0.27 |
-| 50% | -0.04 | 0.26 | 0.25 | 0.17 |
-| 70% | -0.73 | 0.13 | 0.14 | 0.00 |
-
-**Key findings**:
-- At 50% threshold, using the model provides net benefit of 0.26 vs -0.04 for treat-all
-- The full clinical model and grade-only model perform similarly
-- IDH-only model has lower clinical utility at higher thresholds
-
-## Clinical Relevance
-
-- Required by TRIPOD guidelines for prediction model reporting
-- Increasingly expected in high-impact clinical journals
-- Directly relevant to shared decision-making with patients
-- Validates DCA in both development and external cohorts
-
-## AUC vs DCA
-
-| AUC | DCA |
-|-----|-----|
-| Measures ranking ability | Measures decision-making value |
-| Same for all thresholds | Varies by threshold |
-| Doesn't account for consequences | Weighs true vs false positives |
-| Necessary | Sufficient for clinical utility |
+[Previous: Nomogram and External Validation](Lesson34.md) | [Next: Random Survival Forest versus Cox](Lesson36.md)

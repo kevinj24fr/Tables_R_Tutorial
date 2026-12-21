@@ -1,72 +1,33 @@
-### Lesson 2: Descriptive Statistics and Distributions
+# Lesson 2: Descriptive Statistics
 
-**Objective:** To move from initial plots to quantitative summaries of the data. This lesson introduces how to calculate and interpret descriptive statistics, which are the backbone of any "Table 1" in a clinical study.
+Script: [`R/Lesson2.R`](../R/Lesson2.R). Run from the project root with `Rscript R/Lesson2.R`.
 
----
+**Question.** How do we summarize the cohort in numbers?
 
-#### **Why This Matters**
+## Method
 
-Descriptive statistics provide a precise, quantitative summary of your cohort. While plots from Lesson 1 give a feel for the data, these numbers are essential for formal reporting and for making comparisons. Key applications include:
+Continuous variables: median and interquartile range (IQR). Categorical variables: counts and percentages. The median is preferred when a distribution is skewed or has outliers.
 
-*   **Establishing a Baseline:** Understanding the central tendency (e.g., median age) and spread (e.g., age range) of your patient population.
-*   **Characterizing Subgroups:** Quantifying the number of patients in clinically relevant categories, such as tumor grade or IDH mutation status.
-*   **Informing Statistical Test Selection:** The distribution of your data (e.g., whether it's normally distributed or skewed) determines which statistical tests are appropriate for later analyses.
+## Result
 
----
+| Variable | Value (n = 313) |
+|---|---|
+| Age, median (IQR) | 42 (36 to 51) years, range 8 to 79 |
+| Male | 197 (63%) |
+| WHO grade II / III / IV | 98 / 75 / 140 |
+| IDH-mutant | 168 (54%) |
 
-#### **What the R Script Does**
+The age range includes children. Pediatric diffuse gliomas are separate entities in the WHO 2021 classification ([1](#references)), so an analysis aimed at adults should exclude them.
 
-The `R/Lesson2.R` script performs two main tasks:
+## Limits
 
-1.  **Calculates Descriptive Statistics:**
-    *   For continuous variables like `Age`, it computes a five-number summary (minimum, 1st quartile, median, 3rd quartile, maximum).
-    *   For categorical variables (`Gender`, `Grade`, `IDH_mutation_status`), it counts the number of patients in each category.
-2.  **Visualizes Distributions:**
-    *   It generates an overlapping histogram to visually compare the age distribution between male and female patients.
+- Histograms with different group sizes are hard to compare. Use densities or proportions when group sizes differ.
+- Do not test baseline variables for normality to choose a summary. Look at the distribution.
 
----
+## References
 
-#### **Step-by-Step Analysis in `R/Lesson2.R`**
-
-**1. Summaries and Counts**
-*Clinical Question:* What is the exact age profile and categorical breakdown of our cohort?
-```r
-# Get a statistical summary for the 'Age' variable
-summary(data$Age)
-
-# Count the number of patients for each category
-table(data$Gender)
-table(data$Grade)
-table(data$IDH_mutation_status)
-```
-*Interpretation:* The `summary()` output for age gives you the median and interquartile range (IQR), which are often more robust for skewed clinical data than the mean. The `table()` outputs provide the counts for key clinical and molecular subgroups.
-
-**2. Age Distribution by Gender**
-*Clinical Question:* Is there a visible difference in the age distribution between male and female patients?
-```r
-df <- subset(data, !is.na(Age) & !is.na(Gender))
-p <- ggplot(df, aes(x = Age, fill = Gender)) +
-  geom_histogram(binwidth = 5, alpha = 0.6, position = "identity") +
-  theme_minimal() +
-  labs(title = "Age Distribution by Gender", x = "Age (years)", y = "Number of Patients")
-save_plot_both(p, "Lesson2_Age_by_Gender")
-```
+1. Louis DN, et al. The 2021 WHO classification of tumors of the central nervous system: a summary. *Neuro-Oncology* 2021;23:1231-1251. [doi:10.1093/neuonc/noab106](https://doi.org/10.1093/neuonc/noab106)
 
 ---
 
-#### **Key Clinical Insights & Interpretation**
-
-*   **Quantitative Cohort Profile:** You now have the precise numbers to report in a publication, such as "The median age was X years (IQR: Y-Z)" or "N% of patients had an IDH mutation."
-*   **Visual Comparison of Subgroups:** The overlapping histogram allows for a direct visual comparison of the age profiles of male and female patients. You can look for differences in the peak age or the spread of ages between the two groups. This can be an early indicator of demographic differences that might be relevant for prognosis or treatment response.
-
----
-
-#### **How to Run the Script**
-
-To generate the output yourself, run this command from your terminal:
-
-```bash
-Rscript R/Lesson2.R
-```
-
-**Next:** In Lesson 3, we will explore relationships between two categorical variables, a common task in clinical research (e.g., "Is there an association between tumor grade and PRS type?").
+[Previous: Setup and First Plots](Lesson01.md) | [Next: Categorical Variables](Lesson03.md)

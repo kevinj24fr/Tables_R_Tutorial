@@ -1,89 +1,48 @@
-# Lesson 36: Random Survival Forest
+# Lesson 36: Random Survival Forest versus Cox
 
-## Objective
-To learn how to build and evaluate a Random Survival Forest (RSF) - a machine learning approach to survival analysis that can capture complex, non-linear relationships without pre-specifying them.
+Script: [`R/Lesson36.R`](../R/Lesson36.R). Run from the project root with `Rscript R/Lesson36.R`.
 
-## Why Compare RSF to Cox?
+**Question.** Does a flexible model predict better than Cox regression?
 
-Cox regression assumes:
-- Linear effects of continuous predictors
-- Proportional hazards
-- No interactions unless specified
+Requires the CGGA 693 clinical file. See [Data/README.md](../Data/README.md).
 
-Random Survival Forest:
-- Automatically finds non-linear relationships
-- Captures interactions without specification
-- Often better prediction in complex datasets
-- But less interpretable than Cox
+## Method
 
-## Key RSF Parameters
+A random survival forest ([1](#references)) extends random forests to censored outcomes and can capture non-linear effects and interactions. Both models use age, grade, IDH and MGMT and are tested in the 693 cohort. Development performance of the forest uses out-of-bag predictions, because each tree has already seen its own training patients.
 
-- **ntree**: Number of trees (more = more stable, slower)
-- **mtry**: Variables tried at each split (default = sqrt(p))
-- **nodesize**: Minimum node size (smaller = more flexible)
-- **nsplit**: Candidate splits per variable
+## Result
 
-## Variable Importance (VIMP)
+| Model | Development C-index | External C-index |
+|---|---|---|
+| Cox regression | 0.734 (apparent) | **0.710** |
+| Random survival forest | 0.706 (out-of-bag) | 0.702 |
 
-Unlike Cox coefficients, VIMP measures:
-- Drop in prediction accuracy when variable is permuted
-- Higher VIMP = more predictive
-- **Not comparable to hazard ratios**
-- Shows predictive value, not causal effect
+The forest offers no advantage. With four predictors and 218 deaths this is expected, and it agrees with a systematic review of machine learning in clinical prediction ([2](#references)).
 
-In this dataset:
-| Variable | VIMP |
-|----------|------|
-| Grade | 0.383 |
-| Age | 0.049 |
-| IDH status | -0.001 |
-| MGMT status | -0.046 |
+The development values are not directly comparable, since one is apparent and the other out-of-bag. The external column is the fair comparison.
 
-Grade dominates; IDH and MGMT add little beyond Grade for prediction.
+Permutation importance ranks grade first by a wide margin. IDH and MGMT are close to zero once grade is available. Importance describes this model. It is not a measure of biological relevance.
 
-## Results: Cox vs RSF
+## Current developments
 
-| Model | Development | Validation | Drop |
-|-------|-------------|------------|------|
-| Cox Regression | 0.726 | 0.712 | 0.013 |
-| Random Survival Forest | 0.761 | 0.698 | 0.063 |
+Tabular foundation models apply a network pretrained on synthetic data to a new dataset without tuning. Survival versions appeared in 2026 ([3](#references), [4](#references)). Their authors report competitive or leading results across public benchmarks. These are preprints, and this repository has not tested them.
 
-**Key finding**: RSF achieves higher training performance but drops more in validation (0.063 vs 0.013). Cox generalizes better despite slightly lower training C-index.
+A fair evaluation needs:
 
-## When to Use Each
+1. The same predictors and patients for every model
+2. A Cox model as baseline
+3. An external cohort
+4. Discrimination, calibration and net benefit, each with intervals
+5. Assessment of risk of bias with PROBAST+AI ([5](#references))
 
-### Use Cox Regression when:
-- Interpretability is paramount
-- You need hazard ratios for specific variables
-- Sample size is small (RSF needs more data)
-- You want to test specific hypotheses
-- Model needs to be implemented without specialized software
+## References
 
-### Use Random Survival Forest when:
-- Prediction accuracy is the primary goal
-- You suspect complex interactions
-- Proportional hazards assumption is violated
-- You have many predictors (p >> n)
-- Non-linear effects are expected
+1. Ishwaran H, et al. Random survival forests. *Ann Appl Stat* 2008;2:841-860. [doi:10.1214/08-AOAS169](https://doi.org/10.1214/08-AOAS169)
+2. Christodoulou E, et al. A systematic review shows no performance benefit of machine learning over logistic regression for clinical prediction models. *J Clin Epidemiol* 2019;110:12-22. [doi:10.1016/j.jclinepi.2019.02.004](https://doi.org/10.1016/j.jclinepi.2019.02.004)
+3. SurvPFN: Towards Foundation Models for Survival Predictions. Preprint, 2026. [arXiv:2606.04564](https://arxiv.org/abs/2606.04564)
+4. SurvivalPFN: Amortizing Survival Prediction via In-Context Bayesian Inference. Preprint, 2026. [arXiv:2605.15488](https://arxiv.org/abs/2605.15488)
+5. Moons KGM, et al. PROBAST+AI: an updated quality, risk of bias, and applicability assessment tool for prediction models using regression or artificial intelligence methods. *BMJ* 2025;388:e082505. [doi:10.1136/bmj-2024-082505](https://doi.org/10.1136/bmj-2024-082505)
 
-## Practical Guidance
+---
 
-1. **Fit both and compare** external validation performance
-2. If performance is similar, **prefer Cox** (simpler, interpretable)
-3. If RSF is much better, it suggests **Cox missed something** (interactions, non-linearity)
-4. **External validation is essential** for both methods
-
-## Clinical Relevance
-
-- RSF increasingly used in prognostic model competitions
-- Can improve prediction when Cox assumptions are violated
-- Variable importance guides biomarker discovery
-- Always validate externally regardless of method
-
-## Overfitting Risk
-
-RSF's flexibility is a double-edged sword:
-- More flexible = can fit training data better
-- More flexible = can memorize noise
-- The 0.063 drop in this dataset suggests modest overfitting
-- Use OOB (out-of-bag) error as honest internal estimate
+[Previous: Decision Curve Analysis](Lesson35.md)

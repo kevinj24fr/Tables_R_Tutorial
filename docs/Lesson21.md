@@ -1,33 +1,40 @@
-# Lesson 22: Building an Integrated Clinical-Genomic Model
+# Lesson 21: An Integrated Clinical and Genomic Model
 
-## Objective
-This lesson is the climax of our prognostic modeling efforts. We will combine the strengths of our two data types—the reliable, known clinical variables and the rich, unbiased transcriptomic data—to build a single, superior **integrated prognostic model**.
+Script: [`R/Lesson21.R`](../R/Lesson21.R). Run from the project root with `Rscript R/Lesson21.R`.
 
-To do this, we will use a powerful machine learning workflow that intelligently selects a small, robust gene signature from the thousands of available genes.
+**Question.** Does a gene signature improve on clinical variables?
 
-## The Challenge: Finding the Signal in the Noise
+## Method
 
-We have expression data for ~20,000 genes. A simple LASSO model might fail or produce an unstable signature if the signal from the truly prognostic genes is drowned out by the noise of the thousands of irrelevant ones. A more robust approach is needed.
+1. Split 290 complete cases into 203 training and 87 test patients.
+2. In the training set only, rank genes by univariable Cox p-value and keep 500. This is a supervised filter, so it must stay inside the training set.
+3. Fit a LASSO-Cox model ([1](#references)) with a penalty chosen by cross-validation.
+4. Combine the gene score with age, grade and IDH.
+5. Compare with the clinical model on the same test patients.
 
-## The Solution: A Two-Stage Machine Learning Workflow
+## Result
 
-Our revised strategy for this lesson involves a robust, two-stage process to build our gene signature. This is a common and effective technique in modern bioinformatics.
+LASSO selected 12 genes.
 
-1.  **Stage 1: Unsupervised Filtering (The Sieve):**
-    *   **What:** We first perform a simple survival analysis on *every single gene*, but **only on the training set**.
-    *   **Why:** This acts as a massive filter. We rank all genes by their p-value for association with survival and select the top 500. This dramatically reduces the noise and provides the next stage with a high-quality list of promising candidates.
+| Model | Test C-index |
+|---|---|
+| Age, grade, IDH | 0.748 |
+| Age, grade, IDH and gene score | 0.806 |
 
-2.  **Stage 2: LASSO Regression (The Fine-Tuning):**
-    *   **What:** We now take this refined list of 500 candidate genes and use them as input for our **LASSO-Cox Regression** model.
-    *   **Why:** LASSO is now able to work much more effectively. From the 500 candidates, it performs its sophisticated variable selection, shrinking the coefficients of redundant or less-important genes to zero and producing a final, concise, and powerful gene signature.
+The gain is 0.058, with a 95% bootstrap interval of 0.005 to 0.120. The signature probably helps, but the size of the benefit is uncertain: the test set has 58 deaths.
 
-## Creating and Validating the Final Integrated Model
+## Limits
 
-Once we have our machine-learning-derived **`Gene_Score`**, the final steps are the same as before, ensuring a rigorous validation:
+- The gene score is fitted and then reused in the same training patients, which inflates its coefficient (HR 6.4 per unit). In that model the IDH coefficient reverses sign, a symptom of overlap between the score and IDH status. Do not interpret the coefficients.
+- The selected genes change with the split. Treat the list as one of many near-equivalent solutions, not as biology.
+- The next step is to apply the fixed model to the 693 cohort. This requires harmonizing expression scales between cohorts.
+- Current work extends this comparison to pretrained models of bulk transcriptomes ([2](#references)). Judge any such model by its gain over a simple baseline in external patients.
 
-1.  **Build the Integrated Model:** We fit a new multivariable Cox model on the **training set**. This model includes our best clinical variables plus our new genomic variable:
-    `Surv ~ Age + Grade + IDH_mutation_status + Gene_Score`
-2.  **Validate on the Test Set:** We take this final, integrated model and use it to predict risk for the patients in our held-out **test set**.
-3.  **Assess Performance:** We generate a final Kaplan-Meier plot (`Lesson22_KM_Plot_Integrated_Model.pdf`) for the risk groups in the test set.
+## References
 
-The critical question remains the same, but our method for answering it is now much more powerful: **"Does adding this intelligently derived gene expression signature give us better prognostic power than a model built on clinical data alone?"** A wider, cleaner separation of the survival curves in this lesson's plot compared to the plot from Lesson 18 would be a resounding "yes."
+1. Simon N, et al. Regularization paths for Cox's proportional hazards model via coordinate descent. *J Stat Softw* 2011;39(5). [doi:10.18637/jss.v039.i05](https://doi.org/10.18637/jss.v039.i05)
+2. A large-scale foundation model for bulk transcriptomes (BulkFormer). Preprint, 2025. [bioRxiv 2025.06.11.659222](https://www.biorxiv.org/content/10.1101/2025.06.11.659222)
+
+---
+
+[Previous: Differential Expression, Replication and Prognostic Genes](Lesson20.md) | [Next: Gene Set Enrichment Analysis](Lesson22.md)

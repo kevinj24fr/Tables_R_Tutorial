@@ -1,57 +1,41 @@
-# Lesson 24: Comprehensive Transcriptomic Subtype Discovery with Differential Expression and Pathway Analysis
+# Lesson 24: Transcriptomic Subtypes
 
-## Objective
-To perform a comprehensive molecular subtype analysis that includes: (1) unsupervised clustering to identify distinct molecular subtypes, (2) differential expression analysis for each subtype, (3) pathway enrichment analysis (GSEA), and (4) multi-level visualization, following and extending the landmark TCGA glioblastoma study approach.
+Script: [`R/Lesson24.R`](../R/Lesson24.R). Run from the project root with `Rscript R/Lesson24.R`.
 
-## Why This is Important
-This analysis provides the most comprehensive molecular characterization in the tutorial series by:
-- **Discovering** natural molecular groupings through unsupervised clustering
-- **Characterizing** what makes each subtype unique through differential expression
-- **Interpreting** the biological meaning through pathway enrichment analysis
-- **Validating** clinical relevance through survival analysis
+**Question.** Do expression-based subtypes emerge from the data?
 
-This multi-layered approach bridges our findings with established TCGA literature while providing deep biological insights into tumor heterogeneity.
+## Method
 
-## Methods
+Consensus clustering ([1](#references)) on 28 marker genes based on the glioblastoma subtypes of Verhaak and colleagues ([2](#references)), with four clusters. Each cluster receives the label whose markers have the highest mean expression. Differential expression (limma) and GSEA then describe the clusters.
 
-### 1. Consensus Clustering and Annotation
-- Uses focused marker genes from the Verhaak et al. signature for robust clustering
-- Employs `ConsensusClusterPlus` for stable cluster identification
-- Maps numerical clusters to biological subtypes (Classical, Mesenchymal, Proneural, Neural)
+## Result
 
-### 2. Differential Expression Analysis
-- Performs one-vs-all comparisons for each subtype using `limma`
-- Analyzes the full transcriptome (24,000+ genes) not just signature genes
-- Identifies significantly upregulated and downregulated genes for each subtype
+| Cluster | Patients | WHO II / III / IV | IDH-mutant |
+|---|---|---|---|
+| Proneural | 184 | 86 / 51 / 46 | 85% |
+| Mesenchymal | 116 | 6 / 19 / 88 | 8% |
+| Neural | 11 | 6 / 3 / 2 | 2 of 11 |
+| Classical | 2 | 0 / 1 / 1 | 0 of 2 |
 
-### 3. Gene Set Enrichment Analysis (GSEA)
-- Uses ranked gene lists from differential expression for pathway analysis
-- Employs Gene Ontology Biological Process terms for functional interpretation
-- Identifies biological pathways that define each molecular subtype
+Grade is missing for a few patients. The data support two large groups, not four. A cluster of two patients is not a subtype.
 
-### 4. Comprehensive Visualization
-- **Consensus plots**: Diagnostic plots for optimal cluster number
-- **Heatmap**: Gene expression patterns with subtype annotations
-- **Survival analysis**: Kaplan-Meier plots showing prognostic relevance
-- **Volcano plots**: Differential expression for each subtype (4 plots)
-- **GSEA dot plots**: Top enriched pathways for each subtype
-- **GSEA enrichment plots**: Detailed pathway analysis for top findings
-- **Comparative GSEA heatmaps**: Cross-subtype pathway enrichment comparison
+## Interpretation
 
-## Expected Results
-This comprehensive analysis will:
-1. **Identify 4 molecular subtypes** with distinct expression signatures
-2. **Reveal unique gene signatures** for each subtype through differential expression
-3. **Uncover biological pathways** that drive each subtype's phenotype
-4. **Compare pathway enrichment patterns** across subtypes in heatmap format
-5. **Demonstrate clinical relevance** through survival differences
-6. **Generate 12+ publication-ready plots** covering all analysis aspects
+The two main clusters largely reproduce IDH status and grade. Their survival difference (log-rank p = 2e-20) is therefore expected.
 
-## Key Innovations
-- **Multi-scale analysis**: From clustering to pathways in one integrated workflow
-- **Robust statistical methods**: Consensus clustering + limma + GSEA
-- **Comprehensive visualization**: Multiple plot types for different aspects
-- **Biological interpretation**: Connects molecular patterns to pathway biology
-- **Clinical validation**: Links molecular subtypes to patient outcomes
+The subtypes were defined in glioblastoma. Applying them to grade II to IV glioma of all types goes beyond their original scope. Later work on IDH-wildtype glioblastoma retained three tumor-intrinsic subtypes, proneural, mesenchymal and classical, and attributed the neural class to non-tumor cells ([3](#references)).
 
-This represents the most sophisticated molecular analysis in the tutorial series, providing a template for comprehensive subtype discovery in any cancer dataset.
+## Limits
+
+- The number of clusters was set to four in advance. Inspect the consensus plots in `plots/consensus_clustering/` before accepting a number.
+- Comparing clusters on the genes that defined them is circular. P-values for those genes are not evidence.
+
+## References
+
+1. Wilkerson MD, Hayes DN. ConsensusClusterPlus: a class discovery tool with confidence assessments and item tracking. *Bioinformatics* 2010;26:1572-1573. [doi:10.1093/bioinformatics/btq170](https://doi.org/10.1093/bioinformatics/btq170)
+2. Verhaak RGW, et al. Integrated genomic analysis identifies clinically relevant subtypes of glioblastoma characterized by abnormalities in PDGFRA, IDH1, EGFR, and NF1. *Cancer Cell* 2010;17:98-110. [doi:10.1016/j.ccr.2009.12.020](https://doi.org/10.1016/j.ccr.2009.12.020)
+3. Wang Q, et al. Tumor evolution of glioma-intrinsic gene expression subtypes associates with immunological changes in the microenvironment. *Cancer Cell* 2017;32:42-56. [doi:10.1016/j.ccell.2017.06.003](https://doi.org/10.1016/j.ccell.2017.06.003)
+
+---
+
+[Previous: Searching for Predictive Biomarkers](Lesson23.md) | [Next: Is the Neural Cluster Real?](Lesson25.md)

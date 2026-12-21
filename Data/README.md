@@ -1,55 +1,65 @@
-# Clinical Dataset Documentation
+# Data
 
-This document describes the clinical dataset used across all lessons. Variables and types are standardized by `R/utils.R` when loading via `load_clinical_data()`.
+All data come from the Chinese Glioma Genome Atlas (CGGA) ([1](#references)), <http://www.cgga.org.cn>.
 
----
+| File | Content | In repository |
+|---|---|---|
+| `ClinicalData.xlsx` | Clinical data, 325 patients | Yes |
+| `CGGA.mRNAseq_325.RSEM.20200506.txt` | Normalized expression, 24,326 genes in 325 patients | Yes |
+| `Validation_Cohort/CGGA.mRNAseq_693_clinical.20200506.txt` | Clinical data, 693 patients | No, download |
+| `Validation_Cohort/CGGA.mRNAseq_693.Read_Counts-genes.20220620.txt` | Read counts, 693 patients | No, download |
 
-## Dataset
-- Name: CGGA clinical dataset (educational use)
-- Format: Excel (`ClinicalData.xlsx`)
-- Rows: Patients; columns: clinical, treatment, molecular, and survival fields
+## Validation cohort
 
-## Core Variables (standardized names)
-- Identification
-  - `CGGA_ID` (character): Unique patient identifier
-- Demographics
-  - `Age` (numeric, years)
-  - `Gender` (factor: Female, Male)
-- Clinical
-  - `PRS_type` (factor: Primary, Recurrent, Secondary)
-  - `Histology` (factor)
-  - `Grade` (factor: WHO II, WHO III, WHO IV)
-- Treatment
-  - `Radio_status` (numeric: 0 untreated, 1 treated)
-  - `Chemo_status` (numeric: 0 untreated, 1 treated; TMZ)
-- Molecular
-  - `IDH_mutation_status` (factor: Mutant, Wildtype): A key prognostic and diagnostic marker in gliomas.
-  - `1p19q_codeletion_status` (factor: Codel, Non-codel): A defining marker for oligodendroglioma with prognostic significance.
-  - `MGMTp_methylation_status` (factor: methylated, un-methylated): A predictive marker for response to temozolomide (TMZ) chemotherapy.
-- Survival
-  - `OS` (numeric, days)
-  - `Censor` (numeric: 0 alive, 1 dead)
+1. Open <http://www.cgga.org.cn/download.jsp>.
+2. Download the clinical data and the read counts of the **mRNAseq_693** dataset.
+3. Unzip both files into `Data/Validation_Cohort/`.
 
-Notes
-- Legacy verbose column names are normalized (e.g., chemotherapy/radiotherapy labels). See `R/utils.R` for the rename map.
-- Literal strings such as "NA"/"Unknown" in categorical fields are converted to true missing values.
+Lessons 34 to 36 need the clinical file. The replication section of Lesson 20 needs both.
 
-## Types and Missingness
-- Numeric: `Age`, `OS`, `Censor`, `Radio_status`, `Chemo_status`
-- Factor: `Gender`, `PRS_type`, `Histology`, `Grade`, `IDH_mutation_status`, `1p19q_codeletion_status`, `MGMTp_methylation_status`
-- Missing values are present in some fields. Lessons drop rows with missing values for the variables used in each plot/model, and unused factor levels are removed.
+## The expression matrix is not a count matrix
 
-## Usage
-Recommended loading pathway (ensures consistent names/types and NA handling):
+The 325 file contains normalized values: 99% of non-zero entries are not whole numbers. Do not use it with DESeq2 or edgeR, and do not round it. Use log2(x + 1) with limma. Read counts are available for the 693 cohort.
+
+## Clinical variables
+
+| Variable | Type | Values | Missing |
+|---|---|---|---|
+| `CGGA_ID` | character | Patient identifier | 0 |
+| `PRS_type` | factor | Primary, Recurrent, Secondary | 4 |
+| `Histology` | character | CGGA histology code | 4 |
+| `Grade` | factor | WHO II, WHO III, WHO IV | 4 |
+| `Gender` | factor | Female, Male | 0 |
+| `Age` | numeric | Years | 0 |
+| `OS` | numeric | Overall survival, days | 12 |
+| `Censor` | numeric | **1 = died, 0 = alive at last contact** | 9 |
+| `Radio_status` | numeric | 1 = treated, 0 = untreated | 15 |
+| `Chemo_status` | numeric | 1 = temozolomide, 0 = untreated | 21 |
+| `IDH_mutation_status` | factor | Mutant, Wildtype | 1 |
+| `1p19q_codeletion_status` | factor | Codel, Non-codel | 8 |
+| `MGMTp_methylation_status` | factor | methylated, un-methylated | 19 |
+| `Glioma_type` | factor | Derived from IDH and 1p/19q | 4 |
+
+`Censor` is an event indicator despite its name.
+
+`Glioma_type` applies the IDH and 1p/19q rules of the WHO 2021 classification ([2](#references)). It is not a complete diagnosis.
+
+## Handling of missing data
+
+- Patients without survival time or event status are excluded (12 of 325).
+- Missing covariates are multiply imputed (`impute_clinical_list()`).
+- Lessons with a train-test split use complete cases.
+- `load_clinical_data()` warns "NAs introduced by coercion". This is expected: the file stores missing numbers as the text "NA".
+
+## Loading
+
 ```r
 source("R/utils.R")
-load_required_packages(c("readxl"))
-data <- load_clinical_data("Data/ClinicalData.xlsx")
+load_required_packages(c("readxl", "dplyr"))
+clinical <- load_clinical_data("Data/ClinicalData.xlsx")
 ```
 
-## Scope and Limitations
-- Educational dataset; not for clinical decision-making
-- Single-cohort sample; treat inferences cautiously
-- Always report sample size after filtering
+## References
 
-For variable-specific use and clinical interpretation, see lesson write-ups in `docs/` and the corresponding scripts in `R/`. 
+1. Zhao Z, et al. Chinese Glioma Genome Atlas (CGGA): a comprehensive resource with functional genomic data from Chinese glioma patients. *Genomics Proteomics Bioinformatics* 2021;19:1-12. [doi:10.1016/j.gpb.2020.10.005](https://doi.org/10.1016/j.gpb.2020.10.005)
+2. Louis DN, et al. The 2021 WHO classification of tumors of the central nervous system: a summary. *Neuro-Oncology* 2021;23:1231-1251. [doi:10.1093/neuonc/noab106](https://doi.org/10.1093/neuonc/noab106)

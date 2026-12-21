@@ -1,66 +1,34 @@
-### Lesson 16: Evaluating Treatment Effects with Adjusted Survival Analysis
+# Lesson 16: Adjusted Analysis of Radiotherapy
 
-**Objective:** To learn how to assess the association of a treatment (Radiotherapy) with survival while statistically adjusting for other key prognostic factors. This is a critical skill for analyzing non-randomized, observational data.
+Script: [`R/Lesson16.R`](../R/Lesson16.R). Run from the project root with `Rscript R/Lesson16.R`.
 
----
+**Question.** Is radiotherapy associated with survival after adjusting for prognostic factors?
 
-#### **Why This Matters**
+## Method
 
-In a randomized controlled trial (RCT), the treatment and control groups are (on average) balanced in terms of prognostic factors like age, grade, and molecular status. In observational data from a hospital registry, this is almost never the case.
+An unadjusted Kaplan-Meier comparison is followed by a Cox model with age, grade, IDH and MGMT.
 
-For example, younger, healthier patients might be more likely to receive radiotherapy (RT) than older, sicker patients. If we just compare the survival of patients who got RT to those who didn't (a "univariable" analysis), we might find that the RT group does better. But is it because of the RT itself, or because they were younger and healthier to begin with? This problem is called **confounding**.
+## Result
 
-A **multivariable-adjusted analysis** is the standard technique to address this. By including key prognostic factors (like age, grade, IDH, MGMT) in our Cox model alongside the treatment variable, we can estimate the effect of the treatment *while holding the other factors constant*. It helps us get closer to a "fair" comparison in the absence of randomization.
+| Analysis | HR for radiotherapy | 95% CI |
+|---|---|---|
+| Unadjusted | 0.67 | 0.49 to 0.92 |
+| Adjusted for age, grade, IDH, MGMT | 0.70 | 0.50 to 0.98 |
+| Also adjusted for chemotherapy, gender and presentation (Lesson 6, pooled) | 0.91 | 0.64 to 1.29 |
 
----
+The estimate depends on which variables are included. That instability is the finding.
 
-#### **What the R Script Does**
+## Limits
 
-The `R/Lesson16.R` script performs a standard adjusted analysis for radiotherapy:
+- **Immortal time bias.** A patient must survive long enough to start radiotherapy. That guaranteed survival time is credited to the treated group ([1](#references)). Adjusting for covariates does not remove it.
+- Performance status and extent of resection influence both treatment and survival. Neither is recorded here.
+- The correct design specifies a target trial and aligns eligibility, treatment assignment and start of follow-up ([2](#references)). It needs treatment dates, which this dataset does not contain.
 
-1.  **Descriptive Kaplan-Meier Plot:** It first generates a simple KM plot comparing the survival curves of patients who received radiotherapy (`RT`) versus those who did not (`No RT`). This shows the unadjusted, observational difference.
-2.  **Adjusted Cox Model:** It then fits a multivariable Cox model where `Radio_status` is the primary variable of interest, and other key variables (`Age`, `Grade`, `IDH`, `MGMT`) are included as covariates to adjust for their effects.
-3.  **Forest Plot of the Adjusted HR:** It creates a forest plot that focuses specifically on the Hazard Ratio for radiotherapy from the adjusted model, showing its effect after accounting for the confounders.
+## References
 
----
-
-#### **Step-by-Step Analysis in `R/Lesson16.R`**
-
-**1. Unadjusted Kaplan-Meier Comparison**
-*Clinical Question:* In our raw data, how does the survival of patients who received RT compare to those who didn't?
-```r
-# Create KM plot for RT vs No RT
-fit_km <- survfit(Surv(OS, Censor) ~ Radio_factor, data = df)
-plot(fit_km, ...)
-```
-
-**2. Adjusted Cox Model for Radiotherapy**
-*Clinical Question:* After adjusting for age, grade, and key molecular markers, is radiotherapy still associated with a survival benefit?
-```r
-# Build a Cox model including Radio_factor and the adjustment variables
-cox_formula <- as.formula("Surv(OS, Censor) ~ Radio_factor + Age + Grade + IDH + MGMT")
-fit_cox <- coxph(cox_formula, data = df)
-summary(fit_cox)
-```
+1. Suissa S. Immortal time bias in pharmacoepidemiology. *Am J Epidemiol* 2008;167:492-499. [doi:10.1093/aje/kwm324](https://doi.org/10.1093/aje/kwm324)
+2. Hernán MA, Robins JM. Using big data to emulate a target trial when a randomized trial is not available. *Am J Epidemiol* 2016;183:758-764. [doi:10.1093/aje/kwv254](https://doi.org/10.1093/aje/kwv254)
 
 ---
 
-#### **Key Clinical Insights & Interpretation**
-
-*   **Comparing the KM plot and the Adjusted HR:** It is very instructive to compare the initial, unadjusted KM plot with the final, adjusted Hazard Ratio for radiotherapy. You may see a large difference in survival in the KM plot, but the HR for `Radio_factor` in the adjusted model might be closer to 1.0. This would suggest that much of the initial observed "benefit" was actually due to the confounding factors (i.e., the patients selected for RT were already a better-prognosis group).
-*   **Interpreting the Adjusted HR:** The Hazard Ratio for `Radio_factor` from the multivariable model tells you the association of radiotherapy with survival *after* accounting for the other variables. An HR of 0.60, for example, would be interpreted as: "After adjusting for age, grade, IDH, and MGMT status, radiotherapy was associated with a 40% reduction in the hazard of death."
-*   **Correlation vs. Causation:** It is critical to remember that even a well-adjusted analysis from observational data shows an *association*, not *causation*. We cannot conclude that RT *causes* better survival, only that it is independently associated with it in this dataset. RCTs are the gold standard for proving causation.
-
----
-
-#### **How to Run the Script**
-
-To perform the adjusted analysis for radiotherapy, run this command:
-
-```bash
-Rscript R/Lesson16.R
-```
-
-**Next:** In the final lesson, we will synthesize the findings from our models to create a simple, point-based prognostic risk score, a tool commonly used in clinical practice.
-
-
+[Previous: Testing an Interaction: Temozolomide and MGMT](Lesson15.md) | [Next: A Point-Based Prognostic Score](Lesson17.md)

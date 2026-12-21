@@ -1,59 +1,40 @@
-# Lesson 31: Propensity Score Matching for Treatment Comparisons
+# Lesson 31: Propensity Score Matching and Its Limits
 
-## Objective
-To learn how to use propensity score matching to reduce confounding when comparing treatments in observational data.
+Script: [`R/Lesson31.R`](../R/Lesson31.R). Run from the project root with `Rscript R/Lesson31.R`.
 
-## The Confounding Problem
+**Question.** Is chemotherapy associated with better survival once treated and untreated patients are comparable?
 
-In Lessons 15-16, we compared outcomes between treated and untreated patients using naive survival analysis. But observational data has a fundamental problem: **confounding by indication**.
+## Method
 
-- Sicker patients are more likely to receive aggressive treatment
-- Younger patients might tolerate chemotherapy better
-- IDH-wildtype patients (worse prognosis) might receive different protocols
+The propensity score is the probability of treatment given measured covariates ([1](#references)). Treated and untreated patients are matched 1:1 on the score within a caliper, then compared.
 
-Without adjustment, we can't tell if outcome differences are due to:
-- The treatment itself, OR
-- Pre-existing differences between groups
+## Result
 
-## The Dramatic Example
+| Analysis | Patients | HR for chemotherapy | 95% CI |
+|---|---|---|---|
+| Unadjusted | 313 | 1.41 | 1.06 to 1.88 |
+| Matched | 184 | 0.90 | 0.64 to 1.27 |
 
-This lesson demonstrates the danger of naive analysis:
+The unadjusted analysis suggests harm. Patients with higher-grade tumors received chemotherapy more often: 53% of treated and 31% of untreated patients had grade IV disease. After matching, the apparent harm is gone and no clear association remains.
 
-| Analysis | HR | p-value |
-|----------|-----|---------|
-| Naive | 1.50 | 0.004 |
-| Propensity matched | 0.94 | 0.72 |
+**Matching was not fully successful.** The standardized mean difference for age is -0.33 and for IDH status 0.18. Both exceed the usual limit of 0.1. Improve the propensity model, or adjust for these covariates in the matched sample, before reporting a result.
 
-The naive analysis suggested chemotherapy **increased** mortality by 50%. After matching, the effect disappeared entirely. The naive result was completely wrong due to confounding.
+## What matching cannot do
 
-## What is a Propensity Score?
+- It balances measured covariates only. Performance status and extent of resection are missing.
+- It does not remove immortal time bias ([2](#references)).
 
-The propensity score is the probability of receiving treatment given observed characteristics:
+## Current practice: target trial emulation
 
-P(Treatment | Age, Grade, IDH, MGMT) = propensity score
+Write down the randomized trial you would have run, then emulate it: eligibility, treatment strategies, assignment, start of follow-up, outcome and estimand ([3](#references)). When treatment starts after diagnosis, the clone-censor-weight approach assigns each patient to every compatible strategy and censors on deviation. A tutorial with code is available ([4](#references)). This requires treatment dates, which are absent here.
 
-Patients with similar propensity scores have similar baseline characteristics, even if one received treatment and one didn't.
+## References
 
-## How Matching Works
+1. Austin PC. An introduction to propensity score methods for reducing the effects of confounding in observational studies. *Multivariate Behav Res* 2011;46:399-424. [doi:10.1080/00273171.2011.568786](https://doi.org/10.1080/00273171.2011.568786)
+2. Suissa S. Immortal time bias in pharmacoepidemiology. *Am J Epidemiol* 2008;167:492-499. [doi:10.1093/aje/kwm324](https://doi.org/10.1093/aje/kwm324)
+3. Hernán MA, Robins JM. Using big data to emulate a target trial when a randomized trial is not available. *Am J Epidemiol* 2016;183:758-764. [doi:10.1093/aje/kwv254](https://doi.org/10.1093/aje/kwv254)
+4. Maringe C, et al. Reflection on modern methods: trial emulation in the presence of immortal-time bias. *Int J Epidemiol* 2020;49:1719-1729. [doi:10.1093/ije/dyaa057](https://doi.org/10.1093/ije/dyaa057)
 
-1. **Estimate propensity scores** using logistic regression
-2. **Match each treated patient** to an untreated patient with similar score
-3. **Check balance:** Standardized Mean Difference < 0.1 for all covariates
-4. **Analyze matched cohort:** Now comparing apples to apples
+---
 
-## Limitations
-
-Propensity score matching is powerful but not perfect:
-
-- **Only adjusts for measured confounders** - unmeasured confounding can still bias results
-- **Reduces sample size** - unmatched patients are dropped
-- **Not a substitute for randomization** - causal inference assumptions required
-- **Requires positivity** - need overlap in propensity score distributions
-
-## Clinical Relevance
-
-- Essential for real-world evidence (RWE) studies
-- Required by regulators (FDA, EMA) for observational treatment comparisons
-- Helps answer: "What would have happened if we randomized?"
-- Standard method in comparative effectiveness research
-- Increasingly important as RWE complements clinical trials
+[Previous: Bootstrap Internal Validation](Lesson30.md) | [Next: Cell Type Composition from Bulk RNA-seq](Lesson32.md)

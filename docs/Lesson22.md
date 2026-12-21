@@ -1,25 +1,40 @@
-# Lesson 23: Uncovering the Underlying Biology (GSEA)
+# Lesson 22: Gene Set Enrichment Analysis
 
-## Objective
-We have successfully built a powerful prognostic model, but a key question remains: *why* are the high-risk patients different? What is happening on a biological level? This final lesson moves from prediction to **interpretation**, using **Gene Set Enrichment Analysis (GSEA)** to discover the biological pathways that characterize high-risk versus low-risk tumors.
+Script: [`R/Lesson22.R`](../R/Lesson22.R). Run from the project root with `Rscript R/Lesson22.R`.
 
-## The Limitation of Single-Gene Analysis
+**Question.** Which biological programs differ between IDH-wildtype and IDH-mutant tumors?
 
-Looking at a list of differentially expressed genes (as in Lesson 21) is useful, but it can be like looking at a list of individual trees and trying to understand the forest. Biological processes, especially in cancer, involve the coordinated action of many genes working together in pathways. A small, coordinated change in a whole pathway can be more important than a large change in a single gene.
+## Method
 
-## The Power of GSEA
+GSEA ([1](#references)) asks whether the genes of a set cluster at the top or bottom of a ranked list. It uses all genes and needs no significance cut-off. Genes are ranked by the moderated t-statistic from limma. The sets are the 50 MSigDB Hallmark collections ([2](#references)), tested with clusterProfiler ([3](#references)).
 
-GSEA is a powerful computational method that solves this problem.
--   **The Question:** "Are the genes in a known biological pathway (a 'gene set') randomly distributed throughout my ranked list of genes, or are they significantly enriched at the top or bottom?"
--   **The Method:**
-    1.  **Rank all genes:** We first rank every gene in our dataset from "most up-regulated in IDH-wildtype (high-risk)" to "most up-regulated in IDH-mutant (low-risk)".
-    2.  **Test for Enrichment:** GSEA then takes a known pathway (e.g., the "HALLMARK_HYPOXIA" gene set from the MSigDB database) and "walks down" our ranked list. It checks if the genes from that pathway are non-randomly clustered at either end of the list.
-    3.  **Calculate a Score:** It calculates a "Normalized Enrichment Score" (NES) and a p-value for each pathway. A positive NES means the pathway is enriched in high-risk tumors; a negative NES means it's enriched in low-risk tumors.
+## Result
 
-## Interpreting the GSEA Plots
+Sets most enriched in IDH-wildtype tumors:
 
-This lesson produces two key visualizations:
-1.  **The Dot Plot (`Lesson23_GSEA_Dot_Plot.pdf`):** This is the main summary plot. It shows the top enriched pathways. Look for pathways with a high `NES` and a very significant `p.adjust` value. These are the biological processes most strongly associated with the different tumor subtypes.
-2.  **The Enrichment Plot (`Lesson23_GSEA_Enrichment_Plot_...pdf`):** This plot shows the result for a single, top pathway. It visually demonstrates *how* the genes in that pathway are clustered at one end of our ranked list, providing direct evidence for the enrichment score.
+| Hallmark set | Normalized enrichment score |
+|---|---|
+| Epithelial-mesenchymal transition | 3.11 |
+| Interferon gamma response | 3.06 |
+| TNF-alpha signaling via NF-kB | 2.86 |
+| Allograft rejection | 2.75 |
+| Interferon alpha response | 2.74 |
 
-By identifying these enriched pathways, we can build a biological narrative. We move from saying "high-risk patients have high expression of these 26 genes" to saying "high-risk patients have a systematically up-regulated cell cycle pathway and a suppressed immune response," which is a much more powerful and clinically relevant conclusion.
+## Interpretation
+
+In a bulk brain tumor sample, "epithelial-mesenchymal transition" does not mean that epithelial cells are changing state. The set contains many extracellular matrix genes, also expressed by stromal and vascular cells. The immune sets may reflect the number of immune cells. Lesson 32 examines composition.
+
+## Limits
+
+- Enrichment is association. It does not show that a pathway is active or causal.
+- Gene-permutation GSEA ignores correlation between genes and gives p-values that are too small. Use the ranking for guidance and confirm in a second cohort.
+
+## References
+
+1. Subramanian A, et al. Gene set enrichment analysis: a knowledge-based approach for interpreting genome-wide expression profiles. *Proc Natl Acad Sci USA* 2005;102:15545-15550. [doi:10.1073/pnas.0506580102](https://doi.org/10.1073/pnas.0506580102)
+2. Liberzon A, et al. The Molecular Signatures Database hallmark gene set collection. *Cell Syst* 2015;1:417-425. [doi:10.1016/j.cels.2015.12.004](https://doi.org/10.1016/j.cels.2015.12.004)
+3. Wu T, et al. clusterProfiler 4.0: a universal enrichment tool for interpreting omics data. *The Innovation* 2021;2:100141. [doi:10.1016/j.xinn.2021.100141](https://doi.org/10.1016/j.xinn.2021.100141)
+
+---
+
+[Previous: An Integrated Clinical and Genomic Model](Lesson21.md) | [Next: Searching for Predictive Biomarkers](Lesson23.md)

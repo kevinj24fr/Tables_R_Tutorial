@@ -1,154 +1,145 @@
-# Clinical Data Analysis Learning Platform
-[![R Version](https://img.shields.io/badge/R-4.0%2B-blue.svg)](https://www.r-project.org/)
+# Clinical and Transcriptomic Data Analysis in R
+
+[![R](https://img.shields.io/badge/R-4.4%2B-blue.svg)](https://www.r-project.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](https://www.r-project.org/)
 
-> **An integrated, code-first learning resource for clinical and transcriptomic data analysis in oncology.**
+Thirty-six lessons that take a real glioma cohort from the first histogram to external validation of a prognostic model. Each lesson is one runnable R script with a short written guide.
 
----
+The data come from the Chinese Glioma Genome Atlas ([1](#references)): 325 patients for development and 693 for validation.
 
-## Target Audience
+## What this tutorial emphasizes
 
-This curriculum is designed for those new to bioinformatics and R programming. The goal is to provide a practical, clinically-relevant introduction to data analysis, starting with clinical variables and progressing to advanced transcriptomic analysis.
+- **Fit the method to the data.** Count models are used only on read counts ([2](#references)). Normalized values are analyzed with limma ([3](#references)).
+- **Outcomes are never imputed.** Missing covariates are multiply imputed and pooled with Rubin's rules ([4](#references)).
+- **The patient is the statistical unit.**
+- **Negative results are reported as such.** Several lessons end without a finding, on purpose.
+- **Validation decides.** Models are judged by discrimination, calibration and net benefit, preferably in patients they have not seen ([5](#references)).
 
----
+## Selected results
 
-## Overview
+| Question | Answer | Lesson |
+|---|---|---|
+| Do IDH-associated genes replicate in a second cohort? | 122 of 122 testable genes replicate | [20](docs/Lesson20.md) |
+| Does a gene signature improve on clinical variables? | C-index 0.748 to 0.806; gain 0.005 to 0.120 (95% interval) | [21](docs/Lesson21.md) |
+| Does any gene predict benefit from temozolomide? | None of 19,546 at FDR < 0.05 | [23](docs/Lesson23.md) |
+| Does adding 1p/19q improve external discrimination? | No: C-index 0.710 and 0.711, despite p = 2e-8 in development | [34](docs/Lesson34.md) |
+| Does a random survival forest beat Cox regression? | No: 0.702 versus 0.710 in external patients | [36](docs/Lesson36.md) |
 
-This repository provides a structured, hands-on curriculum for integrated clinical and genomic data analysis in R. It uses a real-world glioma dataset to guide users from basic statistics to advanced, publication-ready bioinformatics analyses, including building a validated, integrated prognostic model.
+![Log2 fold changes between IDH-wildtype and IDH-mutant glioma in two independent cohorts](plots/Lesson20_Replication_693.png)
 
----
+*IDH-wildtype versus IDH-mutant glioma. Fold changes in the 325-patient cohort (limma) and the 693-patient cohort (DESeq2 on read counts). Lesson 20.*
 
-## Key Features
+## Quick start
 
-### Structured Curriculum (Lessons 1–36)
-- **Part 1: Clinical Data Analysis (Lessons 1–18)**: Covers foundational statistics, from exploratory data analysis and survival modeling to the creation and validation of a clinical risk score.
-- **Part 2: Transcriptomic Data Analysis (Lessons 19–25)**: Introduces transcriptomic analysis, including PCA, differential expression, pathway analysis (GSEA), and the construction of an integrated clinical-genomic prognostic model.
-- **Part 3: Integrated Analysis and Validation (Lesson 26)**: A capstone lesson on the clinical and prognostic characterization of novel transcriptomic subtypes, bridging molecular discoveries with clinical outcomes.
-- **Part 4: Advanced Methods (Lessons 27–33)**: Publication-ready advanced topics including proper model evaluation (time-dependent AUC, calibration, bootstrap validation), causal inference (propensity score matching), and systems biology (deconvolution, WGCNA).
-- **Part 5: External Validation (Lessons 34–36)**: External validation on an independent cohort (CGGA, n=693), including nomograms, decision curve analysis, and machine learning comparison (Random Survival Forest vs Cox).
-
-### Visualization and Reproducibility
-- Publication-ready plots are automatically saved to the `plots/` directory for all analyses.
-- Centralized helper functions in `R/utils.R` ensure consistent data handling and plotting.
-- Each lesson is a self-contained, runnable script designed for sequential, step-by-step learning.
-
----
-
-## Quick Start
-
-### Prerequisites
-- R 4.0 or higher
-- RStudio (recommended)
-
-### Installation
-
-1. Clone the repository
-   ```bash
-   git clone https://github.com/kevinj24fr/Tables_R_Tutorial.git
-   cd Tables_R_Tutorial
-   ```
-
-2. Run the setup script to install all required packages:
-   ```r
-   source("R/setup.R")
-   ```
-
-3. Run a single lesson (e.g., Lesson 1) to generate its specific plots:
-   ```r
-   source("R/Lesson1.R")
-   ```
-   We recommend reading the corresponding lesson explanation in [`docs/Lesson1.md`](docs/Lesson1.md) as you run the script.
-
-4. Continue with subsequent lessons in order:
-   ```r
-   source("R/Lesson2.R")  # And so on...
-   ```
-
----
-
-## Learning Path (Clinical and Dataset-Focused)
-- Lesson 1: Setup, data import, first clinical plots
-- Lesson 2: Descriptive statistics and distributions
-- Lesson 3: Clinical feature visualization (categorical)
-- Lesson 4: Kaplan–Meier survival by IDH
-- Lesson 5: Log-rank test (MGMT or IDH)
-- Lesson 6: Multivariable Cox regression
-- Lesson 7: Association tests (Chi-square, Fisher)
-- Lesson 8: Group comparisons for continuous variables (Wilcoxon/t-test)
-- Lesson 9: Logistic regression (binary outcome)
-- Lesson 10: Correlation matrix for numeric variables
-- Lesson 11: ANOVA/MANOVA (group comparisons, post-hoc, assumptions)
-- Lesson 12: Baseline table, missingness, univariable HRs, risk stratification, PH checks
-- Lesson 13: Machine learning basics (feature importance)
-- Lesson 14: Joint risk groups (IDH × MGMT)
-- Lesson 15: Temozolomide benefit and MGMT interaction
-- Lesson 16: Radiotherapy adjusted analysis
-- Lesson 17: Parsimonious prognostic score (point-based)
-- Lesson 18: Model validation with train-test split
-- **Lesson 19: PCA of transcriptomic data**
-- **Lesson 20: Volcano plot and KM plot for novel gene**
-- **Lesson 21: Validated survival of integrated model**
-- **Lesson 22: GSEA pathway enrichment plots**
-- **Lesson 23: Discovery of novel predictive biomarkers of treatment response**
-- **Lesson 24: Comprehensive transcriptomic subtype discovery with differential expression and pathway analysis**
-- **Lesson 25: Biological validation of rare molecular subtypes - contamination detection and quality control**
-- **Lesson 26: Integrated Analysis and Validation**
-- **Lesson 27: ssGSEA - Scoring samples for known gene signatures**
-- **Lesson 28: Time-dependent AUC for prognostic model evaluation**
-- **Lesson 29: Calibration - Predicted vs observed survival**
-- **Lesson 30: Bootstrap internal validation (optimism correction)**
-- **Lesson 31: Propensity score matching for treatment comparisons**
-- **Lesson 32: Cell type deconvolution from bulk RNA-seq**
-- **Lesson 33: WGCNA - Weighted gene co-expression network analysis**
-- **Lesson 34: Nomogram - Visual risk prediction with external validation**
-- **Lesson 35: Decision curve analysis - Clinical utility assessment**
-- **Lesson 36: Random survival forest vs Cox regression comparison**
-
----
-
-## Repository Structure
-
-```
-Tables_R_Tutorial/
-├── R/                          # R scripts
-│   ├── setup.R                 # Package installation and verification
-│   ├── utils.R                 # Helper functions
-│   ├── Lesson1.R … Lesson36.R  # All lessons
-│   └── README.md               # Script documentation
-├── Data/
-│   ├── ClinicalData.xlsx       # Main clinical dataset (n=325)
-│   ├── CGGA.mRNAseq_...txt     # RNA-seq expression data
-│   ├── Validation_Cohort/      # External validation data (n=693)
-│   └── README.md               # Data documentation
-├── docs/                       # Narrative explanations and reports
-│   ├── report.md               # Synthesized whitepaper of key findings
-│   └── Lesson1.md … Lesson36.md # Detailed lesson-specific tutorials
-├── plots/                      # Auto-saved plots from all lessons
-├── LICENSE
-└── README.md                   # This file
+```bash
+git clone https://github.com/kevinj24fr/Tables_R_Tutorial.git
+cd Tables_R_Tutorial
+Rscript R/setup.R          # install packages, once
+Rscript tests/test_utils.R # check the installation
+Rscript R/Lesson1.R        # run a lesson
 ```
 
----
+Run every script from the project root. Plots are written to `plots/`.
 
-## Dataset Information
+- Lessons 1 to 33 run with the files in this repository. Lesson 20 skips its replication section if the validation cohort is missing.
+- Lessons 34 to 36 need the CGGA 693 cohort. See [Data/README.md](Data/README.md) for the download.
+- Lesson 26 needs the output of Lesson 24.
+- Most lessons finish within a minute. Lesson 20 takes about three minutes with the replication section.
 
-### Clinical Data (325 Patients)
-- Demographics: Age, Gender
-- Clinical Variables: Tumor Grade, Histology, IDH status, MGMT status
-- Transcriptomic Data: RNA-seq gene expression (RSEM) for ~20,000 genes
-- Treatment: Radiotherapy, Temozolomide status
-- Outcomes: Overall Survival (days), Censor (0=alive, 1=dead)
+The scripts were last run in full with R 4.5.1.
 
-See `Data/README.md` for full variable documentation.
+## Lessons
 
----
+### Part 1. Clinical data (1-11)
 
-## Documentation
-- Detailed, narrative tutorials for each lesson are available in the `docs/` directory.
-- The `docs/report.md` file provides a comprehensive whitepaper synthesizing the key biological and clinical findings from the entire analysis pipeline.
-- **Special focus on Lesson 26**: A capstone lesson integrating transcriptomic subtypes with clinical data to assess prognostic significance and clinical associations.
+| Lesson | Topic |
+|---|---|
+| [1](docs/Lesson01.md) | Setup and First Plots |
+| [2](docs/Lesson02.md) | Descriptive Statistics |
+| [3](docs/Lesson03.md) | Categorical Variables |
+| [4](docs/Lesson04.md) | Kaplan-Meier Survival by IDH Status |
+| [5](docs/Lesson05.md) | The Log-Rank Test |
+| [6](docs/Lesson06.md) | Multivariable Cox Regression and Multiple Imputation |
+| [7](docs/Lesson07.md) | Tests for Categorical Association |
+| [8](docs/Lesson08.md) | Comparing Two Groups on a Continuous Variable |
+| [9](docs/Lesson09.md) | Logistic Regression |
+| [10](docs/Lesson10.md) | Correlation |
+| [11](docs/Lesson11.md) | ANOVA |
 
-## License
+### Part 2. Prognostic modelling (12-18)
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+| Lesson | Topic |
+|---|---|
+| [12](docs/Lesson12.md) | A Complete Survival Workflow |
+| [13](docs/Lesson13.md) | Machine Learning Basics: Random Forest |
+| [14](docs/Lesson14.md) | Combining IDH and MGMT |
+| [15](docs/Lesson15.md) | Testing an Interaction: Temozolomide and MGMT |
+| [16](docs/Lesson16.md) | Adjusted Analysis of Radiotherapy |
+| [17](docs/Lesson17.md) | A Point-Based Prognostic Score |
+| [18](docs/Lesson18.md) | Validation with a Train-Test Split |
+
+### Part 3. Transcriptomics (19-27)
+
+| Lesson | Topic |
+|---|---|
+| [19](docs/Lesson19.md) | Principal Component Analysis of Expression Data |
+| [20](docs/Lesson20.md) | Differential Expression, Replication and Prognostic Genes |
+| [21](docs/Lesson21.md) | An Integrated Clinical and Genomic Model |
+| [22](docs/Lesson22.md) | Gene Set Enrichment Analysis |
+| [23](docs/Lesson23.md) | Searching for Predictive Biomarkers |
+| [24](docs/Lesson24.md) | Transcriptomic Subtypes |
+| [25](docs/Lesson25.md) | Is the Neural Cluster Real? |
+| [26](docs/Lesson26.md) | Clinical Meaning of the Subtypes |
+| [27](docs/Lesson27.md) | Scoring Gene Signatures per Patient |
+
+### Part 4. Evaluation, causal inference and tissue composition (28-33)
+
+| Lesson | Topic |
+|---|---|
+| [28](docs/Lesson28.md) | Time-Dependent AUC |
+| [29](docs/Lesson29.md) | Calibration |
+| [30](docs/Lesson30.md) | Bootstrap Internal Validation |
+| [31](docs/Lesson31.md) | Propensity Score Matching and Its Limits |
+| [32](docs/Lesson32.md) | Cell Type Composition from Bulk RNA-seq |
+| [33](docs/Lesson33.md) | Weighted Gene Co-expression Network Analysis |
+
+### Part 5. External validation (34-36)
+
+| Lesson | Topic |
+|---|---|
+| [34](docs/Lesson34.md) | Nomogram and External Validation |
+| [35](docs/Lesson35.md) | Decision Curve Analysis |
+| [36](docs/Lesson36.md) | Random Survival Forest versus Cox |
+
+A summary of the main analyses is in [docs/report.md](docs/report.md).
+
+## Repository layout
+
+```
+R/        setup.R, utils.R and one script per lesson
+docs/     one guide per lesson, and the report
+Data/     clinical and expression data, with documentation
+tests/    checks for the shared functions
+plots/    figures written by the lessons
+```
+
+## Limits of the dataset
+
+- The cohort mixes primary, recurrent and secondary tumors, and includes some pediatric patients.
+- Treatment was not randomized, and treatment dates are not recorded. Treatment comparisons show associations only.
+- Performance status and extent of resection are missing.
+- Molecular data cover IDH, 1p/19q and MGMT. A full WHO 2021 diagnosis needs further markers ([6](#references)).
+- The material is for teaching. It is not for clinical use.
+
+## Citation
+
+If you use the data, cite CGGA ([1](#references)). The code is released under the [MIT License](LICENSE).
+
+## References
+
+1. Zhao Z, et al. Chinese Glioma Genome Atlas (CGGA): a comprehensive resource with functional genomic data from Chinese glioma patients. *Genomics Proteomics Bioinformatics* 2021;19:1-12. [doi:10.1016/j.gpb.2020.10.005](https://doi.org/10.1016/j.gpb.2020.10.005)
+2. Love MI, Huber W, Anders S. Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2. *Genome Biol* 2014;15:550. [doi:10.1186/s13059-014-0550-8](https://doi.org/10.1186/s13059-014-0550-8)
+3. Ritchie ME, et al. limma powers differential expression analyses for RNA-sequencing and microarray studies. *Nucleic Acids Res* 2015;43:e47. [doi:10.1093/nar/gkv007](https://doi.org/10.1093/nar/gkv007)
+4. White IR, Royston P. Imputing missing covariate values for the Cox model. *Stat Med* 2009;28:1982-1998. [doi:10.1002/sim.3618](https://doi.org/10.1002/sim.3618)
+5. Collins GS, et al. TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods. *BMJ* 2024;385:e078378. [doi:10.1136/bmj-2023-078378](https://doi.org/10.1136/bmj-2023-078378)
+6. Louis DN, et al. The 2021 WHO classification of tumors of the central nervous system: a summary. *Neuro-Oncology* 2021;23:1231-1251. [doi:10.1093/neuonc/noab106](https://doi.org/10.1093/neuonc/noab106)

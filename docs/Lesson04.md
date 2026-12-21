@@ -1,76 +1,33 @@
-### Lesson 4: Introduction to Survival Analysis with Kaplan-Meier Curves
+# Lesson 4: Kaplan-Meier Survival by IDH Status
 
-**Objective:** To introduce the fundamentals of survival analysis by creating and interpreting a Kaplan-Meier (KM) survival curve. This is one of the most common and important analyses in clinical research, used to visualize time-to-event data.
+Script: [`R/Lesson4.R`](../R/Lesson4.R). Run from the project root with `Rscript R/Lesson4.R`.
 
----
+**Question.** Does survival differ between IDH-mutant and IDH-wildtype glioma?
 
-#### **Why This Matters**
+## Method
 
-Survival analysis is the cornerstone of oncology research and clinical trial interpretation. Understanding KM curves is not optional; it's essential for evidence-based practice. Specifically, it allows you to:
+The Kaplan-Meier estimator ([1](#references)) uses every patient for as long as they were observed. A censored patient contributes until last contact, then leaves the risk set. `Surv(OS, Censor)` combines follow-up time in days with the event indicator (1 = died).
 
-*   **Visualize Patient Outcomes:** See the probability of survival over time for a group of patients.
-*   **Compare Groups:** Determine if different subgroups of patients (e.g., based on a mutation or treatment) have different survival outcomes. IDH mutation is a classic, powerful prognostic marker in neuro-oncology, and this analysis will demonstrate its impact.
-*   **Estimate Median Survival:** Find the time at which 50% of the patient cohort is still alive, a key metric for prognosis.
+## Result
 
----
+| Group | Patients | Deaths | Median survival, days (95% CI) |
+|---|---|---|---|
+| IDH-mutant | 168 | 96 | 2340 (1409 to 3239) |
+| IDH-wildtype | 145 | 122 | 423 (358 to 550) |
 
-#### **What the R Script Does**
+Log-rank p = 2e-14. This matches the established prognostic value of IDH mutation ([2](#references)).
 
-The `R/Lesson4.R` script performs the following key steps:
+## Limits
 
-1.  **Creates a Survival Object:** It combines the two critical pieces of information for survival analysis:
-    *   `OS`: The follow-up time (Overall Survival in days).
-    *   `Censor`: The event status (1 if the patient is deceased, 0 if they were still alive at last follow-up).
-2.  **Fits the Kaplan-Meier Model:** It calculates the survival probabilities at different time points for patients, stratified by their `IDH_mutation_status`.
-3.  **Generates and Saves the Plot:** It plots the KM curves for the different IDH groups and saves the output.
+- The comparison is unadjusted. IDH-mutant patients here are younger (median 38 versus 50 years) and have lower-grade tumors.
+- Read the risk table. The right-hand end of a curve often rests on a few patients.
+- Kaplan-Meier assumes censoring is unrelated to prognosis.
 
----
+## References
 
-#### **Step-by-Step Analysis in `R/Lesson4.R`**
-
-**1. Create a Survival Object**
-*Clinical Question:* How do we format our data for a survival analysis?
-```r
-df <- subset(data, !is.na(OS) & !is.na(Censor) & !is.na(IDH_mutation_status))
-
-# The 'Surv' function packages time and event data together
-surv_obj <- Surv(time = as.numeric(df$OS), event = df$Censor)
-```
-
-**2. Fit Kaplan-Meier Model by IDH Status**
-*Clinical Question:* Does overall survival differ between patients with and without an IDH mutation?
-```r
-# 'survfit' calculates the KM curves
-# The formula '~ IDH_mutation_status' tells it to create separate curves for each IDH group
-fit_idh <- survfit(surv_obj ~ IDH_mutation_status, data = df)
-```
-
-**3. Plot and Save the Curves**
-*Clinical Question:* How can we visualize the difference in survival?
-```r
-# 'plot' generates the KM curve visualization
-plot(fit_idh, xlab = "Time (days)", ylab = "Survival Probability", col = 1:3, lwd = 2,
-     main = "Survival by IDH Mutation Status")
-legend("topright", legend = levels(df$IDH_mutation_status), col = 1:3, lwd = 2)
-# The script then saves this plot to the plots/ directory
-```
+1. Kaplan EL, Meier P. Nonparametric estimation from incomplete observations. *J Am Stat Assoc* 1958;53:457-481. [doi:10.1080/01621459.1958.10501452](https://doi.org/10.1080/01621459.1958.10501452)
+2. Yan H, et al. IDH1 and IDH2 mutations in gliomas. *N Engl J Med* 2009;360:765-773. [doi:10.1056/NEJMoa0808710](https://doi.org/10.1056/NEJMoa0808710)
 
 ---
 
-#### **Key Clinical Insights & Interpretation**
-
-*   **Curve Separation:** The plot will show two or more curves. If the curves separate and remain apart, it suggests a difference in survival between the groups. In gliomas, you should expect to see a dramatic separation, with the IDH-mutant curve far above the IDH-wildtype curve, indicating better survival.
-*   **Steps in the Curve:** Each downward step in a curve represents one or more events (deaths).
-*   **Censoring:** Small vertical ticks on the curves often represent censored patients—those who were alive at their last follow-up or were lost to follow-up.
-
----
-
-#### **How to Run the Script**
-
-To generate the KM plot, run this command from your terminal:
-
-```bash
-Rscript R/Lesson4.R
-```
-
-**Next:** In Lesson 5, we will learn how to formally test the visual difference observed in the Kaplan-Meier plot using the **log-rank test** to get a p-value.
+[Previous: Categorical Variables](Lesson03.md) | [Next: The Log-Rank Test](Lesson05.md)
