@@ -47,6 +47,7 @@ Rscript R/Lesson1.R
 | [`Lesson34.R`](Lesson34.R) | Nomogram and External Validation ([guide](../docs/Lesson34.md)) |
 | [`Lesson35.R`](Lesson35.R) | Decision Curve Analysis ([guide](../docs/Lesson35.md)) |
 | [`Lesson36.R`](Lesson36.R) | Random Survival Forest versus Cox ([guide](../docs/Lesson36.md)) |
+| [`Lesson37.R`](Lesson37.R) | Do Pretrained AI Models Beat Cox Regression? ([guide](../docs/Lesson37.md)) |
 
 ## Shared functions
 

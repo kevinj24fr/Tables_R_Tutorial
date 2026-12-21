@@ -3,7 +3,7 @@
 [![R](https://img.shields.io/badge/R-4.4%2B-blue.svg)](https://www.r-project.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Thirty-six lessons that take a real glioma cohort from the first histogram to external validation of a prognostic model. Each lesson is one runnable R script with a short written guide.
+Thirty-seven lessons that take a real glioma cohort from the first histogram to an external comparison of pretrained AI models with Cox regression. Each lesson is one runnable R script with a short written guide.
 
 The data come from the Chinese Glioma Genome Atlas ([1](#references)): 325 patients for development and 693 for validation.
 
@@ -24,6 +24,7 @@ The data come from the Chinese Glioma Genome Atlas ([1](#references)): 325 patie
 | Does any gene predict benefit from temozolomide? | None of 19,546 at FDR < 0.05 | [23](docs/Lesson23.md) |
 | Does adding 1p/19q improve external discrimination? | No: C-index 0.710 and 0.711, despite p = 2e-8 in development | [34](docs/Lesson34.md) |
 | Does a random survival forest beat Cox regression? | No: 0.702 versus 0.710 in external patients | [36](docs/Lesson36.md) |
+| Do pretrained AI models beat Cox regression? | Not reliably: C-index 0.729 and 0.731 versus 0.719; both intervals include zero | [37](docs/Lesson37.md) |
 
 ![Log2 fold changes between IDH-wildtype and IDH-mutant glioma in two independent cohorts](plots/Lesson20_Replication_693.png)
 
@@ -42,9 +43,10 @@ Rscript R/Lesson1.R        # run a lesson
 Run every script from the project root. Plots are written to `plots/`.
 
 - Lessons 1 to 33 run with the files in this repository. Lesson 20 skips its replication section if the validation cohort is missing.
-- Lessons 34 to 36 need the CGGA 693 cohort. See [Data/README.md](Data/README.md) for the download.
+- Lessons 34 to 37 need the CGGA 693 cohort. See [Data/README.md](Data/README.md) for the download.
+- Lesson 37 also uses Python 3.12 for the pretrained models. It runs without them if Python is not set up.
 - Lesson 26 needs the output of Lesson 24.
-- Most lessons finish within a minute. Lesson 20 takes about three minutes with the replication section.
+- Most lessons finish within a minute. Lesson 20 takes about three minutes with the replication section, Lesson 37 about two.
 
 The scripts were last run in full with R 4.5.1.
 
@@ -103,13 +105,14 @@ The scripts were last run in full with R 4.5.1.
 | [32](docs/Lesson32.md) | Cell Type Composition from Bulk RNA-seq |
 | [33](docs/Lesson33.md) | Weighted Gene Co-expression Network Analysis |
 
-### Part 5. External validation (34-36)
+### Part 5. External validation and AI models (34-37)
 
 | Lesson | Topic |
 |---|---|
 | [34](docs/Lesson34.md) | Nomogram and External Validation |
 | [35](docs/Lesson35.md) | Decision Curve Analysis |
 | [36](docs/Lesson36.md) | Random Survival Forest versus Cox |
+| [37](docs/Lesson37.md) | Do Pretrained AI Models Beat Cox Regression? |
 
 A summary of the main analyses is in [docs/report.md](docs/report.md).
 
@@ -117,6 +120,7 @@ A summary of the main analyses is in [docs/report.md](docs/report.md).
 
 ```
 R/        setup.R, utils.R and one script per lesson
+python/   pretrained models for Lesson 37
 docs/     one guide per lesson, and the report
 Data/     clinical and expression data, with documentation
 tests/    checks for the shared functions

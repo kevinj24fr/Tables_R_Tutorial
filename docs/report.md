@@ -4,7 +4,7 @@ A summary of the analyses in this repository. Each result names the lesson that 
 
 ## Summary
 
-We analyzed 313 patients with glioma and known survival from the CGGA mRNAseq_325 series ([1](#references)), with 218 deaths. IDH status and grade were strongly associated with survival. MGMT methylation was not significantly associated with survival, and the data could not test whether it modifies the association with temozolomide. A model with age, grade, IDH and MGMT reached a C-index of 0.710 in 476 patients of a second CGGA cohort. Adding 1p/19q did not change external discrimination, and a random survival forest did not exceed Cox regression. Genes that distinguish IDH-wildtype from IDH-mutant tumors replicated completely.
+We analyzed 313 patients with glioma and known survival from the CGGA mRNAseq_325 series ([1](#references)), with 218 deaths. IDH status and grade were strongly associated with survival. MGMT methylation was not significantly associated with survival, and the data could not test whether it modifies the association with temozolomide. A model with age, grade, IDH and MGMT reached a C-index of 0.710 in 476 patients of a second CGGA cohort. Adding 1p/19q did not change external discrimination, and a random survival forest did not exceed Cox regression. Two pretrained AI models showed no reliable gain either. Genes that distinguish IDH-wildtype from IDH-mutant tumors replicated completely.
 
 ## Methods
 
@@ -59,6 +59,10 @@ A genome-wide search for genes that modify the association with temozolomide fou
 | External, 476 patients | 0.710 | 34 |
 | External, with 1p/19q | 0.711 | 34 |
 | External, random survival forest | 0.702 | 36 |
+
+Two pretrained survival models were compared with Cox regression in 429 external patients. Their C-index was 0.729 and 0.731, against 0.719 for Cox, and both intervals of the difference included zero. One of them ranked patients differently from chance even after the outcomes were shuffled, in a direction set by predictor coding (Lesson 37).
+
+![C-index difference from Cox](../plots/Lesson37_C_Index_Difference.png)
 
 Grade dominated the model. Grade alone gave nearly the same net benefit as the full model (Lesson 35).
 

@@ -8,14 +8,15 @@ All data come from the Chinese Glioma Genome Atlas (CGGA) ([1](#references)), <h
 | `CGGA.mRNAseq_325.RSEM.20200506.txt` | Normalized expression, 24,326 genes in 325 patients | Yes |
 | `Validation_Cohort/CGGA.mRNAseq_693_clinical.20200506.txt` | Clinical data, 693 patients | No, download |
 | `Validation_Cohort/CGGA.mRNAseq_693.Read_Counts-genes.20220620.txt` | Read counts, 693 patients | No, download |
+| `Validation_Cohort/CGGA.mRNAseq_693.RSEM-genes.20200506.txt` | Normalized expression, 693 patients | No, download |
 
 ## Validation cohort
 
 1. Open <http://www.cgga.org.cn/download.jsp>.
-2. Download the clinical data and the read counts of the **mRNAseq_693** dataset.
-3. Unzip both files into `Data/Validation_Cohort/`.
+2. Download the clinical data, the read counts and the RSEM expression of the **mRNAseq_693** dataset.
+3. Unzip the files into `Data/Validation_Cohort/`.
 
-Lessons 34 to 36 need the clinical file. The replication section of Lesson 20 needs both.
+Lessons 34 to 36 need the clinical file. The replication section of Lesson 20 also needs the read counts. Lesson 37 needs the clinical and RSEM files.
 
 ## The expression matrix is not a count matrix
 

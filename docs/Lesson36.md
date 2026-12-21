@@ -25,7 +25,7 @@ Permutation importance ranks grade first by a wide margin. IDH and MGMT are clos
 
 ## Current developments
 
-Tabular foundation models apply a network pretrained on synthetic data to a new dataset without tuning. Survival versions appeared in 2026 ([3](#references), [4](#references)). Their authors report competitive or leading results across public benchmarks. These are preprints, and this repository has not tested them.
+Tabular foundation models apply a network pretrained on synthetic data to a new dataset without tuning. Survival versions appeared in 2026 ([3](#references), [4](#references)). Their authors report competitive or leading results across public benchmarks. These are preprints. Lesson 37 tests both on this cohort.
 
 A fair evaluation needs:
 
@@ -39,10 +39,10 @@ A fair evaluation needs:
 
 1. Ishwaran H, et al. Random survival forests. *Ann Appl Stat* 2008;2:841-860. [doi:10.1214/08-AOAS169](https://doi.org/10.1214/08-AOAS169)
 2. Christodoulou E, et al. A systematic review shows no performance benefit of machine learning over logistic regression for clinical prediction models. *J Clin Epidemiol* 2019;110:12-22. [doi:10.1016/j.jclinepi.2019.02.004](https://doi.org/10.1016/j.jclinepi.2019.02.004)
-3. SurvPFN: Towards Foundation Models for Survival Predictions. Preprint, 2026. [arXiv:2606.04564](https://arxiv.org/abs/2606.04564)
-4. SurvivalPFN: Amortizing Survival Prediction via In-Context Bayesian Inference. Preprint, 2026. [arXiv:2605.15488](https://arxiv.org/abs/2605.15488)
+3. Böhm S, Purucker L, Hutter F, Schlosser P. SurvPFN: Towards Foundation Models for Survival Predictions. Preprint, 2026. [arXiv:2606.04564](https://arxiv.org/abs/2606.04564)
+4. Qi S, Balazadeh V, Cooper M, Greiner R, Krishnan RG. SurvivalPFN: Amortizing Survival Prediction via In-Context Bayesian Inference. Preprint, 2026. [arXiv:2605.15488](https://arxiv.org/abs/2605.15488)
 5. Moons KGM, et al. PROBAST+AI: an updated quality, risk of bias, and applicability assessment tool for prediction models using regression or artificial intelligence methods. *BMJ* 2025;388:e082505. [doi:10.1136/bmj-2024-082505](https://doi.org/10.1136/bmj-2024-082505)
 
 ---
 
-[Previous: Decision Curve Analysis](Lesson35.md)
+[Previous: Decision Curve Analysis](Lesson35.md) | [Next: Do Pretrained AI Models Beat Cox Regression?](Lesson37.md)
