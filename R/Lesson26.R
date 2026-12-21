@@ -61,7 +61,16 @@ if (subtype_id_col != "CGGA_ID") {
 }
 
 integrated_data <- merge(clinical_data, subtypes, by = "CGGA_ID")
-integrated_data$Subtype <- as.factor(integrated_data$Subtype)
+
+# A subtype with a handful of patients cannot support a survival curve or a
+# hazard ratio. Report its size, then leave it out of the comparison.
+print(table(integrated_data$Subtype))
+subtype_n <- table(integrated_data$Subtype)
+integrated_data <- integrated_data[integrated_data$Subtype %in% names(subtype_n)[subtype_n >= 10], ]
+
+# Use the largest subtype as the reference group.
+integrated_data$Subtype <- factor(integrated_data$Subtype)
+integrated_data$Subtype <- relevel(integrated_data$Subtype, ref = names(which.max(table(integrated_data$Subtype))))
 
 cat("Data integration complete.\n")
 cat("Number of patients with both clinical and subtype data: ", nrow(integrated_data), "\n")
@@ -94,14 +103,14 @@ p_km <- ggsurvplot(
   legend.title = "Transcriptomic Subtype",
   legend.labs = levels(survival_data$Subtype),
   palette = "jco",
-  xlab = "Time (Months)",
+  xlab = "Time (days)",
   ylab = "Overall Survival Probability",
   title = "Prognostic Significance of Transcriptomic Subtypes",
   ggtheme = clinical_theme()
 )
 
 # Save the plot
-save_plot_both("Lesson26_KM_by_Subtype", p_km$plot)
+save_plot_both(p_km$plot, "Lesson26_KM_by_Subtype")
 cat("Kaplan-Meier analysis complete. Plot saved.\n")
 
 
@@ -150,16 +159,12 @@ cox_model <- coxph(
 )
 
 # Visualize the model with a forest plot
-p_forest <- ggforest(
-  cox_model,
-  data = cox_data,
-  main = "Hazard Ratios of Multivariable Model",
-  fontsize = 1.0,
-  cpositions = c(0.02, 0.22, 0.4)
-)
+print(summary(cox_model))
+
+p_forest <- plot_cox_forest(cox_table(cox_model), "Hazard Ratios by Subtype, Adjusted (Reference: Proneural)")
 
 # Save the forest plot
-save_plot_both("Lesson26_Multivariable_Forest_Plot", p_forest, width = 10, height = 6)
+save_plot_both(p_forest, "Lesson26_Multivariable_Forest_Plot", width = 10, height = 6)
 cat("Multivariable Cox analysis complete. Forest plot saved.\n")
 
 

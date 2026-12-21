@@ -31,7 +31,7 @@ if (!all(required_cols %in% names(data))) {
 
 # The 'dplyr' pipe (%>%) is used to chain commands together.
 # NOTE: The original script filtered for complete cases here. This is
-# no longer needed as we are using the full, imputed dataset.
+# no longer needed as we are using the imputed dataset.
 df <- data %>%
   # 1. Use 'mutate' to create the new 'JointGroup' variable.
   #    'paste0' combines the text from the IDH and MGMT columns.
@@ -77,7 +77,7 @@ dev.off()
 # ===============================================================
 # Define other variables to adjust for.
 adj_vars <- intersect(c("Age", "Grade"), names(df))
-# NOTE: The 'df' object is now the full imputed cohort.
+# NOTE: The 'df' object is now the imputed cohort.
 cox_formula <- as.formula(paste("Surv(OS, Censor) ~ JointGroup",
                                 if (length(adj_vars) > 0) paste("+", paste(adj_vars, collapse = " + ")) else ""))
 

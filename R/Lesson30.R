@@ -9,7 +9,7 @@
 #
 # WHY THIS MATTERS:
 # In Lesson 18, we used a 70/30 train-test split. But:
-# - With 325 patients, the test set is only ~98 patients
+# - With fewer than 300 complete cases, the test set has under 100 patients
 # - Results vary substantially depending on which patients end up in test set
 # - We're "wasting" 30% of our data for training
 #
@@ -26,7 +26,10 @@ load_required_packages(c("survival", "rms", "ggplot2", "dplyr"))
 
 # Load data
 raw_clinical <- load_clinical_data("Data/ClinicalData.xlsx")
-clinical_data <- impute_clinical_data(raw_clinical)
+# Use complete cases for train/test work. Imputing before the split would let
+# information from test patients shape the training data.
+clinical_data <- as.data.frame(filter_complete_cases(raw_clinical, c("OS", "Censor", "Age", "Gender", "Grade",
+  "IDH_mutation_status", "MGMTp_methylation_status")))
 
 cat("=" %>% rep(70) %>% paste(collapse = ""), "\n")
 cat("LESSON 30: Bootstrap Internal Validation\n")
@@ -38,8 +41,8 @@ cat("=" %>% rep(70) %>% paste(collapse = ""), "\n\n")
 cat("--- SECTION 1: Limitations of Train-Test Splits ---\n\n")
 
 cat("In Lesson 18, we used a 70/30 split:\n")
-cat("- Training: ~227 patients\n")
-cat("- Testing: ~98 patients\n\n")
+cat("- Training:", floor(0.7 * nrow(clinical_data)), "patients\n")
+cat("- Testing:", nrow(clinical_data) - floor(0.7 * nrow(clinical_data)), "patients\n\n")
 
 cat("Problems with this approach:\n")
 cat("1. Small test set → unstable performance estimates\n")
@@ -64,8 +67,8 @@ for (i in 1:20) {
   # Predict on test set
   lp <- predict(model, newdata = test, type = "lp")
   # Calculate C-index on test set
-  surv_test <- Surv(test$OS, test$Censor)
-  c_indices[i] <- survival::concordance(surv_test ~ lp)$concordance
+  # c_index() treats a higher score as higher risk (see R/utils.R)
+  c_indices[i] <- c_index(test$OS, test$Censor, lp)
 }
 
 cat("C-index across 20 different random splits:\n")
@@ -213,8 +216,7 @@ for (i in 1:200) {
   if (!is.null(boot_model)) {
     # Evaluate on original data (mimics new data)
     lp_orig <- predict(boot_model, newdata = clinical_data, type = "lp")
-    surv_orig <- Surv(clinical_data$OS, clinical_data$Censor)
-    boot_cindex[i] <- survival::concordance(surv_orig ~ lp_orig)$concordance
+    boot_cindex[i] <- c_index(clinical_data$OS, clinical_data$Censor, lp_orig)
   }
 }
 

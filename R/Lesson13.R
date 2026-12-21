@@ -13,9 +13,12 @@
 source("R/utils.R")
 load_required_packages(c("readxl", "dplyr", "randomForest", "caret", "pROC"))
 
-# Load and impute the clinical data
+# Load the clinical data
 raw_data <- load_clinical_data("Data/ClinicalData.xlsx")
-data <- impute_clinical_data(raw_data)
+# Use complete cases for train/test work. Imputing before the split would let
+# information from test patients shape the training data.
+data <- as.data.frame(filter_complete_cases(raw_data, c("OS", "Censor", "Age", "Gender", "Grade",
+  "IDH_mutation_status", "MGMTp_methylation_status", "PRS_type")))
 
 # ===============================================================
 # SECTION 1: DATA PREPARATION FOR MACHINE LEARNING ------------
@@ -61,7 +64,7 @@ feature_cols <- c("Age", "Gender", "Grade", "IDH_mutation_status", "MGMTp_methyl
 available_features <- intersect(feature_cols, names(ml_data))
 
 # For the model, we need a data frame with only the outcome and the features.
-# Since the 'data' object is already imputed, we just need to select columns.
+# The 'data' object has no missing values here, so we just need to select columns.
 rf_data <- ml_data[, c(available_features, "survival_1year")]
 rf_data$survival_1year <- droplevels(rf_data$survival_1year)
 

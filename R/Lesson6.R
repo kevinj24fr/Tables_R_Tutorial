@@ -30,8 +30,8 @@ data <- impute_clinical_data(raw_data)
 required_cols <- c("OS", "Censor", "Age", "Gender", "Grade",
                    "IDH_mutation_status", "MGMTp_methylation_status", "PRS_type",
                    "Chemo_status", "Radio_status")
-# Note: In this refactored script, 'data' is already imputed, so we don't
-# need special handling for missingness here. The model will run on the full cohort.
+# Note: missing covariates in 'data' have been imputed. Patients without a
+# recorded survival outcome are excluded, because outcomes are never imputed.
 available_cols <- intersect(required_cols, names(data))
 # We must remove the outcome variables from the list of predictors.
 predictor_cols <- setdiff(available_cols, c("OS", "Censor"))
@@ -50,10 +50,19 @@ tryCatch({
   # A value < 1 means better survival (lower risk).
   summary(cox_model)
 
+  # --- Pooling Across Imputed Datasets ---
+  # The model above uses ONE imputed dataset and treats imputed values as if
+  # they had been observed, so its confidence intervals are too narrow. The
+  # correct approach fits the model in every imputed dataset and pools the
+  # results with Rubin's rules. Report these estimates.
+  cat("\n--- Pooled hazard ratios (Rubin's rules, 5 imputed datasets) ---\n")
+  pooled_hr <- pool_cox(cox_formula, impute_clinical_list(raw_data, m = 5))
+  print(pooled_hr, digits = 3, row.names = FALSE)
+
   # --- Forest Plot ---
-  # We can use the ggforest function from the survminer package to visualize this.
+  # Plot the pooled estimates. Reference groups are not shown (HR = 1).
   if (!is.null(cox_model)) {
-      p_forest <- ggforest(cox_model, data = data)
+      p_forest <- plot_cox_forest(pooled_hr, "Pooled Hazard Ratios, Multivariable Cox Model")
       save_plot_both(p_forest, "Lesson6_Cox_Forest_Plot")
   }
 
@@ -142,5 +151,5 @@ save_plot_both(p_km, base_filename = "Lesson6_KM_Overall")
 #    Use the formula `Surv(OS, Censor) ~ Age + Gender + Grade + ...` but without that term.
 #    How do the Hazard Ratios and p-values of the other variables change?
 
-# 5. If you have the 'survminer' package installed, try visualizing the Hazard Ratios
-#    with a forest plot: `survminer::ggforest(cox_model, data = data)`
+# 5. Compare the single-dataset estimates with the pooled ones:
+#    `plot_cox_forest(cox_table(cox_model), "One imputed dataset")`

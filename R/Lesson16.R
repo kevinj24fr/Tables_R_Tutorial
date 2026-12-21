@@ -30,7 +30,7 @@ df <- data %>%
   # Create a clearer factor variable for radiotherapy status.
   dplyr::mutate(Radio_factor = factor(Radio_status, levels = c(0, 1), labels = c("No RT", "RT")))
   # NOTE: The original script filtered for complete cases here. This is
-  # no longer necessary as we are using the full, imputed dataset.
+  # no longer necessary as we are using the imputed dataset.
 
 # ===============================================================
 # SECTION 2: UNAJUSTED (UNIVARIABLE) ANALYSIS -------------------
@@ -38,7 +38,7 @@ df <- data %>%
 # between the two treatment groups with a Kaplan-Meier plot.
 # This can be misleading if the groups are not balanced.
 # ===============================================================
-# NOTE: The 'df' object is now the full imputed cohort.
+# NOTE: The 'df' object is now the imputed cohort.
 surv_obj <- Surv(time = df$OS, event = df$Censor)
 fit_km <- survfit(surv_obj ~ Radio_factor, data = df)
 
@@ -66,7 +66,7 @@ dev.off()
 # between the treatment groups, like Age, Grade, and molecular status.
 # ===============================================================
 adj_vars <- intersect(c("Age", "Grade", "IDH_mutation_status", "MGMTp_methylation_status"), names(df))
-# NOTE: The 'df' object is now the full imputed cohort.
+# NOTE: The 'df' object is now the imputed cohort.
 cox_formula <- as.formula(paste(
   "Surv(OS, Censor) ~ Radio_factor", # Our variable of interest
   if (length(adj_vars) > 0) paste("+", paste(adj_vars, collapse = " + ")) else "" # Adjusters

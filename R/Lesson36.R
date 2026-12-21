@@ -31,7 +31,7 @@ raw_clinical <- load_clinical_data("Data/ClinicalData.xlsx")
 dev_data <- impute_clinical_data(raw_clinical)
 
 # Load validation cohort
-val_clinical <- read.delim("Data/Validation_Cohort/CGGA.mRNAseq_693_clinical.20200506.txt",
+val_clinical <- read.delim(validation_file("CGGA.mRNAseq_693_clinical.20200506.txt"),
                            sep = "\t", stringsAsFactors = FALSE)
 names(val_clinical) <- gsub("Censor.*", "Censor", names(val_clinical))
 names(val_clinical) <- gsub("Radio_status.*", "Radio_status", names(val_clinical))
@@ -133,7 +133,8 @@ save_plot_both(p_vimp, "Lesson36_RSF_Variable_Importance")
 cat("\n--- SECTION 4: Comparing RSF vs Cox ---\n\n")
 
 # RSF predictions (ensemble mortality - higher = worse prognosis)
-rsf_pred_dev <- predict(rsf_model)$predicted
+# Use out-of-bag predictions: in-bag ones come from trees that saw the patient.
+rsf_pred_dev <- rsf_model$predicted.oob
 
 # Cox predictions
 cox_pred_dev <- predict(cox_model, type = "lp")

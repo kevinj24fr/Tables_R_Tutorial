@@ -28,7 +28,8 @@ if (!interactive()) {
 
 # Declare Bioconductor package list (empty by default)
 bioc_packages <- c(
-  "DESeq2", "clusterProfiler", "enrichplot", "ConsensusClusterPlus", "limma", "org.Hs.eg.db"
+  "DESeq2", "clusterProfiler", "enrichplot", "ConsensusClusterPlus", "limma", "org.Hs.eg.db",
+  "GSVA", "GSEABase", "WGCNA"
 )
 
 cat("Setting up Clinical Data Analysis Environment...\n\n")
@@ -79,12 +80,14 @@ viz_packages <- c(
   "corrplot",    # Correlation matrices
   "RColorBrewer", # Color palettes
   "scales",      # Scale functions for ggplot2
+  "pheatmap", "ggrepel", "flextable", "progress", "msigdbr",
   "gtsummary"    # <-- ADDED: For publication-ready tables
 )
 
 # ML and advanced modeling packages
 ml_packages <- c(
-  "randomForest", "e1071", "caret", "pROC", "rpart", "rpart.plot"
+  "randomForest", "e1071", "caret", "pROC", "rpart", "rpart.plot",
+  "glmnet", "randomForestSRC", "rms", "timeROC", "dcurves", "MatchIt", "cobalt", "tableone"
 )
 
 # Combine all packages

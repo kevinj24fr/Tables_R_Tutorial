@@ -39,9 +39,8 @@ clinical_data <- impute_clinical_data(raw_clinical)
 rnaseq_data <- load_rnaseq_data("Data/CGGA.mRNAseq_325.RSEM.20200506.txt")
 combined <- integrate_data(clinical_data, rnaseq_data)
 
-# For deconvolution, we need log-transformed expression (not VST)
-# MCPcounter works best with log2(TPM+1) or similar
-log_expr <- log2(combined$raw_counts + 1)
+# MCPcounter expects log-scale normalized expression
+log_expr <- combined$log_expr
 
 cat("=" %>% rep(70) %>% paste(collapse = ""), "\n")
 cat("LESSON 32: Cell Type Deconvolution from Bulk RNA-seq\n")
@@ -93,6 +92,10 @@ mcp_df$Patient_ID <- rownames(mcp_df)
 
 # Merge with clinical data
 analysis_df <- merge(combined$clinical, mcp_df, by = "Patient_ID")
+# "T cells" becomes "T.cells", matching make.names() in the loops below.
+# Without this, every cell type with a space in its name is silently skipped.
+names(analysis_df) <- make.names(names(analysis_df))
+stopifnot(all(make.names(rownames(mcp_results)) %in% names(analysis_df)))
 
 cat("Cell populations estimated:\n")
 print(rownames(mcp_results))
@@ -170,8 +173,12 @@ idh_results <- idh_results[order(idh_results$P_adj), ]
 
 print(idh_results, row.names = FALSE)
 
-cat("\nKey finding: IDH-wildtype tumors typically have higher immune infiltration.\n")
-cat("This is consistent with their more inflammatory, immunogenic phenotype.\n\n")
+sig_ct <- idh_results[idh_results$P_adj < 0.05, ]
+cat("\nHigher in IDH-wildtype (FDR < 0.05):",
+    paste(sig_ct$Cell_Type[sig_ct$IDH_WT_Mean > sig_ct$IDH_Mutant_Mean], collapse = ", "), "\n")
+cat("Higher in IDH-mutant (FDR < 0.05):",
+    paste(sig_ct$Cell_Type[sig_ct$IDH_WT_Mean < sig_ct$IDH_Mutant_Mean], collapse = ", "), "\n")
+cat("These are marker-gene scores. They are not cell counts.\n\n")
 
 # Box plot of top differential cell type
 top_ct <- make.names(idh_results$Cell_Type[1])
@@ -300,22 +307,22 @@ cat("1. Bulk RNA-seq is a mixture of cell types\n")
 cat("   - Expression reflects tumor + immune + stromal cells\n")
 cat("   - Deconvolution 'unmixes' the signal\n\n")
 
-cat("2. MCPcounter provides robust cell type estimates\n")
+cat("2. MCPcounter scores cell populations from marker genes\n")
 cat("   - Uses marker gene signatures\n")
 cat("   - No reference matrix required\n")
-cat("   - Validated against flow cytometry\n\n")
+cat("   - Compare a score across samples, not across cell types\n\n")
 
 cat("3. Cell composition varies by tumor type\n")
-cat("   - IDH-wildtype tumors: more immune infiltration\n")
+cat("   - See the IDH comparison table above\n")
 cat("   - This reflects biological differences in tumor-immune interaction\n\n")
 
 cat("4. Cell types can be prognostic\n")
 cat("   - Certain immune populations predict survival\n")
-cat("   - May indicate immunotherapy responsiveness\n\n")
+cat("   - These are associations, not evidence of treatment response\n\n")
 
 cat("CLINICAL RELEVANCE:\n")
-cat("- Identify 'hot' vs 'cold' tumors for immunotherapy selection\n")
-cat("- Understand why some tumors respond to treatment\n")
+cat("- Describe the microenvironment of a bulk cohort\n")
+cat("- Check whether a gene signature reflects cell composition\n")
 cat("- Generate hypotheses about tumor-immune interactions\n")
 cat("- Complement single-cell data with larger bulk cohorts\n\n")
 

@@ -31,8 +31,6 @@ df <- data %>%
   dplyr::mutate(
     Chemo_factor = factor(Chemo_status, levels = c(0, 1), labels = c("No TMZ", "TMZ"))
   ) %>%
-  # NOTE: The original script filtered for complete cases here. This is
-  # no longer necessary as we are using the full, imputed dataset.
   droplevels()
 
 # ===============================================================
@@ -78,7 +76,6 @@ for (lvl in levels(df$MGMTp_methylation_status)) {
 # ===============================================================
 # Define other variables to adjust for.
 adj_vars <- intersect(c("Age", "Grade"), names(df))
-# NOTE: The 'df' object is now the full imputed cohort.
 surv_obj_all <- Surv(time = df$OS, event = df$Censor)
 
 # The formula 'Chemo_factor * MGMTp_methylation_status' is key.
@@ -104,6 +101,28 @@ if (!is.null(fit)) {
 }
 
 # ===============================================================
+# SECTION 4: IS THIS COMPARISON POWERED? ------------------------
+# The model above mixes grades, IDH types and recurrent tumors. The clinical
+# question concerns newly diagnosed IDH-wildtype grade IV disease. Before
+# interpreting a p-value, count the patients in each cell.
+# ===============================================================
+focus <- raw_data[which(raw_data$PRS_type == "Primary" & raw_data$Grade == "WHO IV" &
+                          raw_data$IDH_mutation_status == "Wildtype"), ]
+focus <- filter_complete_cases(focus, c("OS", "Censor", "Age", "Chemo_status", "MGMTp_methylation_status"))
+cat("\nPrimary, IDH-wildtype, grade IV: patients per cell\n")
+print(table(TMZ = focus$Chemo_status, MGMT = focus$MGMTp_methylation_status))
+cat("Deaths per cell\n")
+print(xtabs(Censor ~ Chemo_status + MGMTp_methylation_status, data = focus))
+
+fit_focus <- coxph(Surv(OS, Censor) ~ Chemo_status * MGMTp_methylation_status + Age, data = focus)
+s_focus <- summary(fit_focus)
+k <- grep(":", rownames(s_focus$conf.int))
+cat(sprintf("Interaction: ratio of HRs = %.2f (95%% CI %.2f to %.2f), p = %.2f\n",
+            s_focus$conf.int[k, 1], s_focus$conf.int[k, 3], s_focus$conf.int[k, 4],
+            s_focus$coefficients[k, 5]))
+cat("With so few untreated patients this cannot confirm OR rule out an interaction.\n")
+
+# ===============================================================
 # PRACTICE TASKS ----------------------------------------------
 # ===============================================================
 # 1. Look at the two Kaplan-Meier plots generated. Is the separation between
@@ -111,6 +130,7 @@ if (!is.null(fit)) {
 
 # 2. In the Cox model summary, find the p-value for the interaction term
 #    (e.g., Chemo_factorTMZ:MGMTp_methylation_statusmethylated). Is it < 0.05?
+#    How wide is its confidence interval, and how many untreated patients is it based on?
 
 # 3. Hypothesize about another potential interaction. For example, does the
 #    effect of Radiotherapy differ by Grade? Modify this script to test that hypothesis.

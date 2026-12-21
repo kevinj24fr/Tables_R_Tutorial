@@ -112,7 +112,7 @@ if (all(c("OS", "Censor") %in% names(data))) {
   mv_vars <- c("Age", "Grade", "IDH_mutation_status", "MGMTp_methylation_status")
   mv_vars <- intersect(mv_vars, names(data))
   if (length(mv_vars) >= 2) {
-    # Build the model using the complete, imputed dataset.
+    # Build the model using the imputed dataset.
     fml <- as.formula(paste("Surv(OS, Censor) ~", paste(mv_vars, collapse = " + ")))
     mv_fit <- tryCatch(coxph(fml, data = data), error = function(e) NULL)
     if (!is.null(mv_fit)) {

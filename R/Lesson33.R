@@ -27,7 +27,9 @@ load_required_packages(c("WGCNA", "survival", "survminer", "ggplot2", "dplyr", "
 
 # WGCNA settings
 options(stringsAsFactors = FALSE)
-enableWGCNAThreads()
+# Forked threads can hang on macOS, so this lesson runs single-threaded.
+# On Linux you can use enableWGCNAThreads() for more speed.
+disableWGCNAThreads()
 
 # Fix cor function conflict
 cor <- WGCNA::cor
@@ -52,7 +54,7 @@ cat("--- SECTION 1: Preparing Data for WGCNA ---\n\n")
 # - Log-transformed, normalized expression
 # - Filtered to remove low-variance genes (speed + noise reduction)
 
-expr_matrix <- combined$vst_counts
+expr_matrix <- combined$log_expr
 
 # Filter to most variable genes (top 5000) for speed
 # In practice, you might use more, but 5000 is sufficient for learning

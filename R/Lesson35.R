@@ -33,7 +33,7 @@ raw_clinical <- load_clinical_data("Data/ClinicalData.xlsx")
 dev_data <- impute_clinical_data(raw_clinical)
 
 # Load validation cohort
-val_clinical <- read.delim("Data/Validation_Cohort/CGGA.mRNAseq_693_clinical.20200506.txt",
+val_clinical <- read.delim(validation_file("CGGA.mRNAseq_693_clinical.20200506.txt"),
                            sep = "\t", stringsAsFactors = FALSE)
 names(val_clinical) <- gsub("Censor.*", "Censor", names(val_clinical))
 val_clinical$Age <- as.numeric(val_clinical$Age)

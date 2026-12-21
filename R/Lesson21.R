@@ -1,5 +1,5 @@
 # ===============================================================
-# LESSON 22 (v2): BUILDING AN INTEGRATED CLINICAL-GENOMIC MODEL
+# LESSON 21: BUILDING AN INTEGRATED CLINICAL-GENOMIC MODEL
 # ===============================================================
 #
 # OBJECTIVE:
@@ -11,21 +11,25 @@
 
 # SECTION 0: SETUP ---------------------------------------------
 source("R/utils.R")
-load_required_packages(c("dplyr", "ggplot2", "readxl", "DESeq2", "survival", "glmnet", "pheatmap", "survminer"))
-cat("--- LESSON 22 (v2): Building an Integrated Prognostic Model ---\n")
+load_required_packages(c("dplyr", "ggplot2", "readxl", "survival", "glmnet", "pheatmap", "survminer"))
+cat("--- LESSON 21: Building an Integrated Prognostic Model ---\n")
 
 # ===============================================================
 # SECTION 1: LOAD, PREPARE, AND SPLIT DATA ----------------------
 # ===============================================================
 # Load and prepare data
 raw_clinical_data <- load_clinical_data(file.path("Data", "ClinicalData.xlsx"))
-clinical_data <- impute_clinical_data(raw_clinical_data) # Use imputed data
+# Use complete cases for train/test work. Imputing before the split would let
+# information from test patients shape the training data.
+clinical_data <- as.data.frame(filter_complete_cases(raw_clinical_data, c("OS", "Censor", "Age", "Gender", "Grade",
+  "IDH_mutation_status", "MGMTp_methylation_status")))
+clinical_data$Patient_ID <- clinical_data$CGGA_ID
 rnaseq_data <- load_rnaseq_data(file.path("Data", "CGGA.mRNAseq_325.RSEM.20200506.txt"))
 combined_data <- integrate_data(clinical_data, rnaseq_data)
 
 # Extract the aligned clinical data and VST counts for analysis
 clinical_df <- combined_data$clinical
-vst_counts <- combined_data$vst_counts
+log_expr <- combined_data$log_expr
 
 cat("--- Clinical and RNA-seq data successfully integrated. ---\n")
 
@@ -33,9 +37,9 @@ cat("--- Clinical and RNA-seq data successfully integrated. ---\n")
 # SECTION 2: TRAIN-TEST SPLIT -----------------------------------
 # ===============================================================
 set.seed(123) # for reproducibility
-train_indices <- sample(1:ncol(vst_counts), size = 0.7 * ncol(vst_counts))
-train_expr <- vst_counts[, train_indices]
-test_expr <- vst_counts[, -train_indices]
+train_indices <- sample(1:ncol(log_expr), size = 0.7 * ncol(log_expr))
+train_expr <- log_expr[, train_indices]
+test_expr <- log_expr[, -train_indices]
 train_clinical <- clinical_df[train_indices, ]
 test_clinical <- clinical_df[-train_indices, ]
 cat("--- Data successfully split into 70% training and 30% testing sets. ---\n")
@@ -80,8 +84,6 @@ train_clinical$Gene_Score <- as.numeric(train_sig_score)
 test_clinical$Gene_Score <- as.numeric(test_sig_score)
 
 # Build the final integrated model on the training data.
-# NOTE: Because we are using the imputed dataset, we no longer need to
-# filter the training data for complete cases before model fitting.
 cat("--- Building final integrated model on training data... ---\n")
 final_model <- coxph(
   Surv(OS, Censor) ~ Age + Grade + IDH_mutation_status + Gene_Score,
@@ -92,9 +94,33 @@ print(summary(final_model))
 # Validate the integrated model on the test set.
 cat("--- Validating integrated model on the test set... ---\n")
 test_clinical$Final_Risk_Score <- predict(final_model, newdata = test_clinical, type = "risk")
+# The cut-offs come from the TRAINING set (see Lesson 18).
+train_breaks <- quantile(predict(final_model, type = "risk"), probs = c(0, 1/3, 2/3, 1))
+train_breaks[c(1, 4)] <- c(-Inf, Inf)
 risk_groups <- cut(test_clinical$Final_Risk_Score,
-                   breaks = quantile(test_clinical$Final_Risk_Score, probs = c(0, 1/3, 2/3, 1), na.rm=TRUE),
+                   breaks = train_breaks,
                    labels = c("Low", "Medium", "High"), include.lowest = TRUE)
+
+# Does the gene signature add anything? Compare against clinical variables alone
+# on the same unseen patients. This is the question that matters.
+clinical_model <- coxph(Surv(OS, Censor) ~ Age + Grade + IDH_mutation_status, data = train_clinical)
+cat("Test-set C-index, clinical variables only:",
+    round(c_index(test_clinical$OS, test_clinical$Censor,
+                  predict(clinical_model, newdata = test_clinical, type = "lp")), 3), "\n")
+cat("Test-set C-index, clinical + gene signature:",
+    round(c_index(test_clinical$OS, test_clinical$Censor, test_clinical$Final_Risk_Score), 3), "\n")
+cat("Test-set deaths:", sum(test_clinical$Censor), "\n")
+
+# How certain is that gain? Bootstrap the difference over test patients.
+lp_clinical <- predict(clinical_model, newdata = test_clinical, type = "lp")
+set.seed(123)
+gain <- replicate(1000, {
+  b <- sample(nrow(test_clinical), replace = TRUE)
+  c_index(test_clinical$OS[b], test_clinical$Censor[b], test_clinical$Final_Risk_Score[b]) -
+    c_index(test_clinical$OS[b], test_clinical$Censor[b], lp_clinical[b])
+})
+cat("Gain in C-index, 95% bootstrap interval:",
+    paste(round(quantile(gain, c(0.025, 0.975)), 3), collapse = " to "), "\n")
 
 # Final Kaplan-Meier Plot
 fit_km_integrated <- survfit(Surv(OS, Censor) ~ risk_groups, data = test_clinical)

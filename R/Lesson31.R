@@ -249,8 +249,9 @@ print(results_table, row.names = FALSE)
 cat("\nInterpretation:\n")
 if (abs(exp(coef(cox_naive)) - exp(coef(cox_matched))) > 0.1) {
   cat("- The HR changed substantially after matching\n")
-  cat("- This suggests confounding was present in the naive analysis\n")
-  cat("- The matched estimate is more trustworthy for causal inference\n\n")
+  cat("- This is consistent with confounding in the naive analysis\n")
+  cat("- Check the balance table first: any covariate with |SMD| > 0.1 is still imbalanced\n")
+  cat("- Matching cannot fix unmeasured confounding or immortal time bias\n\n")
 } else {
   cat("- The HR is similar before and after matching\n")
   cat("- Confounding by measured covariates may be limited\n")

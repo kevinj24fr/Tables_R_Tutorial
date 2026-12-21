@@ -9,9 +9,8 @@
 # ===============================================================
 
 # SECTION 0: SETUP ---------------------------------------------
-# For this lesson, we will use the `ggeffects` package to help visualize model predictions.
 source("R/utils.R")
-load_required_packages(c("readxl", "dplyr", "survival", "survminer", "ggplot2", "ggeffects"))
+load_required_packages(c("readxl", "dplyr", "survival", "survminer", "ggplot2"))
 
 # Load and impute the clinical data
 raw_data <- load_clinical_data("Data/ClinicalData.xlsx")
@@ -29,7 +28,7 @@ if (length(predictors) < 2) {
   stop("Not enough predictors available for the model.")
 }
 
-# NOTE: The model is now built on the full, imputed dataset.
+# NOTE: The model is now built on the imputed dataset.
 df <- data
 surv_obj <- Surv(time = df$OS, event = df$Censor)
 fml <- as.formula(paste("surv_obj ~", paste(predictors, collapse = " + ")))

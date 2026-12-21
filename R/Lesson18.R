@@ -14,9 +14,12 @@
 source("R/utils.R")
 load_required_packages(c("readxl", "dplyr", "survival", "survminer", "caret"))
 
-# Load and impute the clinical data
+# Load the clinical data
 raw_data <- load_clinical_data("Data/ClinicalData.xlsx")
-data <- impute_clinical_data(raw_data)
+# Use complete cases for train/test work. Imputing before the split would let
+# information from test patients shape the training data.
+data <- as.data.frame(filter_complete_cases(raw_data, c("OS", "Censor", "Age", "Gender", "Grade",
+  "IDH_mutation_status", "MGMTp_methylation_status")))
 
 cat("--- LESSON 18: Model Validation with Train-Test Split ---\n")
 
@@ -29,7 +32,7 @@ if (length(predictors) < 2) {
   stop("Not enough predictors available for the model.")
 }
 
-# The full, imputed dataset is used for the split.
+# Complete cases are used for the split.
 df_complete <- data
 
 # --- The 70/30 Split ---
@@ -90,6 +93,9 @@ test_data$RiskStratum <- cut(test_data$Score,
 
 cat("Test set patients stratified into risk groups:\n")
 print(table(test_data$RiskStratum))
+
+# Discrimination on unseen patients: 0.5 = coin flip, 1 = perfect ranking.
+cat("C-index in the test set:", round(c_index(test_data$OS, test_data$Censor, test_data$Score), 3), "\n")
 
 # ===============================================================
 # SECTION 4: VISUALIZE THE VALIDATED PERFORMANCE ----------------

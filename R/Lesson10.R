@@ -43,7 +43,7 @@ if (length(available_cols) < 2) {
   # 1. Select only the numeric columns from the main data frame.
   # 2. NOTE: In the original script, we removed rows with missing values here.
   #    Since we are now using the imputed dataset, this step is no longer needed,
-  #    and the analysis will be run on the full cohort.
+  #    and the analysis will be run on all patients with a recorded outcome.
   numeric_data <- data %>%
     dplyr::select(dplyr::all_of(available_cols))
 

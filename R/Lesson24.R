@@ -15,7 +15,7 @@
 # SECTION 0: SETUP ---------------------------------------------
 source("R/utils.R")
 load_required_packages(c("dplyr", "survival", "survminer", "ConsensusClusterPlus", "pheatmap", 
-                         "DESeq2", "clusterProfiler", "enrichplot", "ggplot2"))
+                         "clusterProfiler", "enrichplot", "ggplot2"))
 
 cat("--- LESSON 24: Transcriptomic Subtype Discovery ---\n")
 
@@ -27,11 +27,11 @@ clinical_data <- impute_clinical_data(raw_clinical_data)
 rnaseq_data <- load_rnaseq_data(file.path("Data", "CGGA.mRNAseq_325.RSEM.20200506.txt"))
 combined_data <- integrate_data(clinical_data, rnaseq_data)
 
-vst_counts <- combined_data$vst_counts
+log_expr <- combined_data$log_expr
 aligned_clinical <- combined_data$clinical
 
 cat("--- Data loaded successfully. ---\n")
-cat("Dimensions of expression matrix:", dim(vst_counts), "\n")
+cat("Dimensions of expression matrix:", dim(log_expr), "\n")
 cat("Dimensions of clinical data:", dim(aligned_clinical), "\n")
 
 # ===============================================================
@@ -53,11 +53,11 @@ tcga_signature_genes <- c(
 )
 
 # Filter for available genes
-available_genes <- intersect(tcga_signature_genes, rownames(vst_counts))
+available_genes <- intersect(tcga_signature_genes, rownames(log_expr))
 cat("Using", length(available_genes), "signature genes out of", length(tcga_signature_genes), "total\n")
 
 # Create clustering matrix
-clustering_matrix <- vst_counts[available_genes, ]
+clustering_matrix <- log_expr[available_genes, ]
 cat("Clustering matrix dimensions:", dim(clustering_matrix), "\n")
 
 # ===============================================================
@@ -182,6 +182,10 @@ aligned_clinical$Subtype <- cluster_mapping[aligned_clinical$Subtype_Numeric]
 cat("Final subtype distribution:\n")
 print(table(aligned_clinical$Subtype))
 
+# Save the subtype labels: Lesson 26 loads this file.
+subtypes <- data.frame(CGGA_ID = aligned_clinical$Patient_ID, Subtype = aligned_clinical$Subtype)
+save(subtypes, file = "Data/transcriptomic_subtypes.RData")
+
 # ===============================================================
 # SECTION 5: GENERATE VISUALIZATIONS ----------------------------
 # ===============================================================
@@ -263,7 +267,7 @@ if (length(unique(aligned_clinical$Subtype)) > 1) {
 cat("--- Performing differential expression analysis for each subtype... ---\n")
 
 # Use the full expression data for differential expression, not just the 28 signature genes
-full_expression <- vst_counts
+full_expression <- log_expr
 
 # Function to perform differential expression for one subtype vs all others
 perform_de_analysis <- function(subtype_name, expression_data, clinical_data) {
@@ -275,8 +279,7 @@ perform_de_analysis <- function(subtype_name, expression_data, clinical_data) {
   clinical_data$comparison_group <- factor(clinical_data$comparison_group, 
                                           levels = c("Others", subtype_name))
   
-  # Convert VST data back to counts for DESeq2 (approximately)
-  # Since we have VST data, we'll use a different approach with limma-style analysis
+  # The data are log2 normalized expression values, so limma is the right tool.
   library(limma)
   
   # Create design matrix
@@ -284,7 +287,7 @@ perform_de_analysis <- function(subtype_name, expression_data, clinical_data) {
   
   # Fit linear model
   fit <- lmFit(expression_data, design)
-  fit <- eBayes(fit)
+  fit <- eBayes(fit, trend = TRUE)
   
   # Extract results
   results <- topTable(fit, coef = paste0("comparison_group", subtype_name), 

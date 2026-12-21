@@ -38,7 +38,7 @@ clinical_data <- impute_clinical_data(raw_clinical_data)
 rnaseq_data <- load_rnaseq_data(file.path("Data", "CGGA.mRNAseq_325.RSEM.20200506.txt"))
 combined_data <- integrate_data(clinical_data, rnaseq_data)
 
-vst_counts <- combined_data$vst_counts
+log_expr <- combined_data$log_expr
 aligned_clinical <- combined_data$clinical
 
 # Recreate the subtype assignments (simplified from Lesson 24)
@@ -50,8 +50,8 @@ tcga_signature_genes <- c(
   "VIM", "FN1", "SERPINE1", "POSTN", "COL1A1", "MET"
 )
 
-available_genes <- intersect(tcga_signature_genes, rownames(vst_counts))
-clustering_matrix <- vst_counts[available_genes, ]
+available_genes <- intersect(tcga_signature_genes, rownames(log_expr))
+clustering_matrix <- log_expr[available_genes, ]
 
 # Quick consensus clustering to get subtype assignments
 if (!require(ConsensusClusterPlus, quietly = TRUE)) {
@@ -62,8 +62,8 @@ if (!require(ConsensusClusterPlus, quietly = TRUE)) {
 set.seed(1234)
 cc_results <- ConsensusClusterPlus(
   as.matrix(clustering_matrix),
-  maxK = 4,
-  reps = 20,  # Reduced for speed
+  maxK = 6,   # Same settings and seed as Lesson 24,
+  reps = 50,  # so the clusters are identical
   pItem = 0.8,
   pFeature = 1,
   title = "temp_clustering",
@@ -132,11 +132,11 @@ cat("Suspected contaminated samples:", length(neural_patients), "\n")
 cat("Clean tumor samples:", length(other_patients), "\n")
 
 # CRITICAL BIOLOGICAL ASSESSMENT: 
-cat("\n🔬 BIOLOGICAL PLAUSIBILITY CHECK:\n")
+cat("\nBIOLOGICAL PLAUSIBILITY CHECK:\n")
 cat("In glioma tumors, massive upregulation of neuronal genes is HIGHLY SUSPICIOUS\n")
 cat("This pattern suggests normal brain tissue contamination rather than tumor biology\n")
 cat("\nRED FLAGS for contamination:\n")
-cat("- Small cluster size (n =", length(neural_patients), ") - typical for contamination\n")
+cat("- Small cluster size (n =", length(neural_patients), ")\n")
 cat("- Neuronal gene signatures in cancer samples - biologically implausible\n")
 cat("- Lower tumor grades - more likely to have normal tissue mixing\n\n")
 
@@ -169,7 +169,7 @@ cat("Neural subtype gender breakdown:\n")
 print(table(neural_clinical$Gender))
 
 # Grade distribution - KEY CONTAMINATION INDICATOR
-cat("🚨 GRADE DISTRIBUTION ANALYSIS:\n")
+cat("GRADE DISTRIBUTION ANALYSIS:\n")
 print(table(neural_clinical$Grade))
 grade_props <- prop.table(table(neural_clinical$Grade))
 cat("'Neural' grade proportions:\n")
@@ -180,11 +180,12 @@ other_grade_props <- prop.table(table(other_clinical$Grade))
 cat("Clean tumor grade proportions:\n")
 print(round(other_grade_props, 2))
 
-cat("\n💡 CONTAMINATION EVIDENCE:\n")
-cat("- 'Neural' samples: 60% WHO Grade II (lower grade)\n")
-cat("- Clean tumors: 31% WHO Grade II\n")
+cat("\nCONTAMINATION EVIDENCE:\n")
+cat(sprintf("- 'Neural' samples: %.0f%% WHO Grade II\n", 100 * grade_props["WHO II"]))
+cat(sprintf("- Other tumors: %.0f%% WHO Grade II\n", 100 * other_grade_props["WHO II"]))
 cat("- Lower grade tumors have more normal brain admixture\n")
-cat("- This supports contamination hypothesis!\n\n")
+cat("- CAUTION: this cluster was DEFINED using neuronal genes, so finding neuronal\n")
+cat("  genes elevated in it is partly circular and is not independent evidence.\n\n")
 
 # ===============================================================
 # SECTION 3: NEURAL HYPERACTIVATION GENE ANALYSIS -------------
@@ -205,7 +206,7 @@ cat("Sample sizes: Contaminated =", n_neural, ", Clean tumor =", n_others, "\n")
 cat("Small contaminated group size is EXPECTED for technical artifacts\n\n")
 
 # Proceed with contamination signature analysis
-cat("🔬 STRATEGY: Identify contamination markers vs tumor markers\n")
+cat("STRATEGY: Identify contamination markers vs tumor markers\n")
 cat("Expected patterns:\n")
 cat("- Contaminated samples: ↑ neuronal genes, ↑ synaptic markers\n")
 cat("- Clean tumors: ↑ cancer pathways, ↑ proliferation markers\n\n")
@@ -219,8 +220,8 @@ design <- model.matrix(~ contamination_status + Grade, data = aligned_clinical)
 colnames(design) <- make.names(colnames(design))
 
 # Perform differential expression with robust methods
-fit <- lmFit(vst_counts, design)
-fit <- eBayes(fit, robust = TRUE)  # Use robust methods
+fit <- lmFit(log_expr, design)
+fit <- eBayes(fit, trend = TRUE, robust = TRUE)  # Use robust methods
 
 # Extract contamination signature results
 contamination_de_results <- topTable(fit, coef = "contamination_statusContaminated", 
@@ -242,13 +243,13 @@ print(table(contamination_de_results$signature_type))
 contamination_markers <- contamination_de_results[contamination_de_results$signature_type == "Contamination_Marker", ]
 tumor_markers <- contamination_de_results[contamination_de_results$signature_type == "Tumor_Marker", ]
 
-cat("\n🔬 CONTAMINATION SIGNATURE SUMMARY:\n")
+cat("\nCONTAMINATION SIGNATURE SUMMARY:\n")
 cat("Contamination markers (↑ in suspected samples):", nrow(contamination_markers), "\n")
 cat("Tumor markers (↓ in suspected samples):", nrow(tumor_markers), "\n")
 cat("Total significant genes:", nrow(contamination_markers) + nrow(tumor_markers), "\n")
 
 if (nrow(contamination_markers) > 0) {
-  cat("\n🚨 TOP CONTAMINATION MARKERS:\n")
+  cat("\nTOP CONTAMINATION MARKERS:\n")
   top_contamination <- contamination_markers[1:min(10, nrow(contamination_markers)), c("gene", "logFC", "adj.P.Val")]
   print(top_contamination)
 }
@@ -264,7 +265,7 @@ if (length(available_neuronal) > 0) {
   neuronal_results <- contamination_de_results[contamination_de_results$gene %in% available_neuronal, ]
   neuronal_results <- neuronal_results[order(neuronal_results$logFC, decreasing = TRUE), ]
   
-  cat("🧠 NEURONAL MARKER ANALYSIS:\n")
+  cat("NEURONAL MARKER ANALYSIS:\n")
   print(neuronal_results[, c("gene", "logFC", "adj.P.Val", "signature_type")])
   
   # Count how many are upregulated
@@ -272,7 +273,7 @@ if (length(available_neuronal) > 0) {
   cat("\nNeuronal markers upregulated in 'Neural' samples:", upregulated_neuronal, "out of", length(available_neuronal), "\n")
   
   if (upregulated_neuronal >= 3) {
-    cat("🚨 CONCLUSION: Strong evidence of normal brain contamination!\n")
+    cat("CONCLUSION: Strong evidence of normal brain contamination!\n")
   }
 }
 
@@ -307,7 +308,7 @@ tumor_pathways <- c(
   "angiogenesis", "invasion", "metastasis"
 )
 
-cat("\n🧠 PATHWAY CONTAMINATION CHECK:\n")
+cat("\nPATHWAY CONTAMINATION CHECK:\n")
 cat("Normal brain pathways should be ↑ in contaminated samples\n")
 cat("Tumor pathways should be ↓ in contaminated samples\n\n")
 
@@ -323,7 +324,7 @@ if (length(available_complement) > 0) {
   cat("\nComplement genes downregulated in contaminated samples:", complement_down, "out of", nrow(complement_de), "\n")
   
   if (complement_down >= length(available_complement) * 0.6) {
-    cat("✅ Expected pattern: Complement DOWN in contaminated samples (immune function reduced)\n")
+    cat("Expected pattern: Complement DOWN in contaminated samples (immune function reduced)\n")
   }
 }
 
@@ -336,7 +337,7 @@ cat("GSEA to confirm normal brain vs tumor pathway patterns...\n")
 # Check if we have enough contamination markers for GSEA
 total_markers <- nrow(contamination_markers) + nrow(tumor_markers)
 if (total_markers < 50) {
-  cat("⚠️  Limited markers (", total_markers, ") - will interpret GSEA cautiously\n\n")
+  cat("Limited markers (", total_markers, ") - will interpret GSEA cautiously\n\n")
 }
 
 # Prepare gene list for contamination GSEA
@@ -376,7 +377,7 @@ tryCatch({
                            contamination_gsea@result$Description, ignore.case = TRUE)
     
     if (sum(neuronal_terms) > 0) {
-      cat("\n🧠 NEURONAL PATHWAYS (contamination signature):\n")
+      cat("\nNEURONAL PATHWAYS (contamination signature):\n")
       neuronal_pathways <- contamination_gsea@result[neuronal_terms, 
                                                     c("Description", "NES", "p.adjust")]
       print(head(neuronal_pathways[order(neuronal_pathways$NES, decreasing = TRUE), ], 10))
@@ -386,7 +387,7 @@ tryCatch({
           "out of", nrow(neuronal_pathways), "\n")
       
       if (positive_neuronal >= nrow(neuronal_pathways) * 0.8) {
-        cat("🚨 STRONG CONTAMINATION EVIDENCE: Massive neuronal pathway upregulation!\n")
+        cat("STRONG CONTAMINATION EVIDENCE: Massive neuronal pathway upregulation!\n")
       }
     }
     
@@ -395,7 +396,7 @@ tryCatch({
                          contamination_gsea@result$Description, ignore.case = TRUE)
     
     if (sum(cancer_terms) > 0) {
-      cat("\n🎯 TUMOR PATHWAYS (should be downregulated in contaminated):\n")
+      cat("\nTUMOR PATHWAYS (should be downregulated in contaminated):\n")
       tumor_pathways <- contamination_gsea@result[cancer_terms, 
                                                  c("Description", "NES", "p.adjust")]
       print(head(tumor_pathways[order(tumor_pathways$NES), ], 5))
@@ -459,7 +460,7 @@ save_plot_both(contamination_volcano, "Lesson25_Contamination_Detection_Volcano"
 if (nrow(contamination_markers) > 0) {
   n_genes_for_heatmap <- min(50, nrow(contamination_markers))
   top_contamination_genes <- head(contamination_markers$gene, n_genes_for_heatmap)
-contamination_heatmap_data <- vst_counts[top_contamination_genes, ]
+contamination_heatmap_data <- log_expr[top_contamination_genes, ]
 
 # Create subtype annotation
 subtype_annotation <- data.frame(
@@ -513,7 +514,7 @@ dev.off()
 
 # 3. Complement pathway focused heatmap
 if (length(available_complement) > 5) {
-  complement_heatmap_data <- vst_counts[available_complement, ]
+  complement_heatmap_data <- log_expr[available_complement, ]
   
   pdf("plots/Lesson25_Complement_Pathway_Heatmap.pdf", width = 12, height = 8)
   pheatmap(
@@ -525,7 +526,7 @@ if (length(available_complement) > 5) {
     cluster_cols = FALSE,
     cluster_rows = TRUE,
     scale = "row",
-    main = "Complement Pathway Genes: Neural Subtype Hyperactivation",
+    main = "Complement Pathway Genes by Subtype",
     fontsize_row = 10
   )
   dev.off()
@@ -549,7 +550,7 @@ neural_km_plot <- ggsurvplot(
   conf.int = TRUE,
   risk.table = TRUE, legend = "top",
   title = "Neural Subtype vs Others: Survival Analysis",
-  subtitle = "Does Hyperactivation Affect Prognosis?",
+  subtitle = "Few patients in the Neural group: interpret with caution",
   xlab = "Time (days)",
   legend.title = "Subtype",
   legend.labs = c("Other Subtypes", "Neural Subtype"),
@@ -573,6 +574,10 @@ cat("--- Analyzing therapeutic implications... ---\n")
 # Contamination assessment summary
 cat("\n=== CONTAMINATION ASSESSMENT SUMMARY ===\n")
 
+# Grade II proportion in each group, computed from the data
+grade2_neural <- mean(neural_clinical$Grade == "WHO II", na.rm = TRUE)
+grade2_other <- mean(other_clinical$Grade == "WHO II", na.rm = TRUE)
+
 contamination_evidence <- data.frame(
   Evidence_Type = c(
     "Sample size", 
@@ -582,12 +587,12 @@ contamination_evidence <- data.frame(
     "Tumor pathways depleted"
   ),
   Observation = c(
-    paste("n =", n_neural, "(very small)"),
+    paste("n =", n_neural),
     paste(sum(contamination_de_results$gene %in% neuronal_markers & 
               contamination_de_results$logFC > 1 & 
               contamination_de_results$adj.P.Val < 0.05), "out of", 
           length(available_neuronal)),
-    "60% vs 31% in clean tumors",
+    sprintf("%.0f%% vs %.0f%% in other tumors", 100 * grade2_neural, 100 * grade2_other),
     ifelse(exists("contamination_gsea") && nrow(contamination_gsea) > 0, 
            sum(grepl("neuro|synap", contamination_gsea@result$Description, 
                     ignore.case = TRUE)), "Not analyzed"),
@@ -596,9 +601,9 @@ contamination_evidence <- data.frame(
                     ignore.case = TRUE) & contamination_gsea@result$NES < 0), "Not analyzed")
   ),
   Interpretation = c(
-    "Typical for contamination",
-    "Strong contamination signal",
-    "Lower grade = more normal tissue",
+    "Small clusters deserve extra scrutiny",
+    "Expected if normal brain is present",
+    "Infiltrated brain is common in lower grades",
     "Normal brain signature",
     "Reduced tumor biology"
   )
@@ -616,7 +621,7 @@ neuronal_up <- sum(contamination_de_results$gene %in% neuronal_markers &
                    contamination_de_results$logFC > 1 & 
                    contamination_de_results$adj.P.Val < 0.05)
 
-grade_ii_enriched <- (0.6 > 0.31 * 1.5)  # 60% vs 31% is substantial difference
+grade_ii_enriched <- grade2_neural > 1.5 * grade2_other
 
 neuronal_pathways_enriched <- ifelse(exists("contamination_gsea") && nrow(contamination_gsea) > 0, 
                                      sum(grepl("neuro|synap|ion channel", 
@@ -624,29 +629,29 @@ neuronal_pathways_enriched <- ifelse(exists("contamination_gsea") && nrow(contam
                                               ignore.case = TRUE) & 
                                          contamination_gsea@result$NES > 0) >= 3, FALSE)
 
-evidence_score <- neuronal_up + grade_ii_enriched + neuronal_pathways_enriched
+evidence_score <- (neuronal_up >= 3) + grade_ii_enriched + neuronal_pathways_enriched
 
-cat("🔬 CONTAMINATION EVIDENCE SCORE:", evidence_score, "out of 3\n\n")
+cat("CONTAMINATION EVIDENCE SCORE:", evidence_score, "out of 3\n\n")
 
 if (evidence_score >= 2) {
-  cat("🚨 STRONG CONCLUSION: Normal Brain Tissue Contamination\n")
-  cat("The 'Neural' subtype is NOT a genuine glioma molecular class.\n")
-  cat("It represents samples with significant normal brain tissue contamination.\n\n")
+  cat("RESULT: consistent with normal brain tissue in these samples\n")
+  cat("Bulk expression alone cannot separate contamination from tumor biology.\n")
+  cat("Histology or tumor purity estimates are needed to confirm it.\n\n")
   
-  cat("📋 RECOMMENDED ACTIONS:\n")
-  cat("1. ❌ EXCLUDE these", n_neural, "samples from all analyses\n")
-  cat("2. 🔍 Review histology slides for normal tissue content\n")
-  cat("3. ✅ Re-run clustering with remaining", n_others, "clean samples\n")
-  cat("4. 📝 Document as quality control finding in methods\n")
-  cat("5. 🎯 Focus analysis on biologically meaningful subtypes only\n\n")
+  cat("RECOMMENDED ACTIONS:\n")
+  cat("1. Repeat the analyses with and without these", n_neural, "samples\n")
+  cat("2. Review histology slides for normal tissue content\n")
+  cat("3. Re-run clustering with remaining", n_others, "clean samples\n")
+  cat("4. Document as quality control finding in methods\n")
+  cat("5. Focus analysis on biologically meaningful subtypes only\n\n")
   
 } else {
-  cat("⚠️  INCONCLUSIVE: Requires additional investigation\n")
+  cat("INCONCLUSIVE: Requires additional investigation\n")
   cat("Evidence suggests possible contamination but is not definitive.\n")
   cat("Recommend histological review and additional validation.\n\n")
 }
 
-cat("📚 KEY LESSON: Always validate molecular subtypes against known biology!\n")
+cat("KEY LESSON: Always validate molecular subtypes against known biology!\n")
 cat("Statistical significance ≠ Biological relevance\n")
 cat("Small clusters with normal tissue signatures = contamination until proven otherwise\n\n")
 

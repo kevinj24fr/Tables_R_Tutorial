@@ -1,5 +1,5 @@
 # ===============================================================
-# LESSON 23: UNCOVERING THE UNDERLYING BIOLOGY (GSEA)
+# LESSON 22: UNCOVERING THE UNDERLYING BIOLOGY (GSEA)
 # ===============================================================
 #
 # OBJECTIVE:
@@ -12,8 +12,8 @@
 # SECTION 0: SETUP ---------------------------------------------
 source("R/utils.R")
 # We add `clusterProfiler`, `msigdbr`, and `enrichplot` for enrichment analysis.
-load_required_packages(c("dplyr", "ggplot2", "readxl", "DESeq2", "clusterProfiler", "msigdbr", "enrichplot"))
-cat("--- LESSON 23: Uncovering Underlying Biology (GSEA) ---\n")
+load_required_packages(c("dplyr", "ggplot2", "readxl", "limma", "clusterProfiler", "msigdbr", "enrichplot"))
+cat("--- LESSON 22: Uncovering Underlying Biology (GSEA) ---\n")
 
 # ===============================================================
 # SECTION 1: PREPARE DATA AND GENE LIST FOR GSEA ----------------
@@ -26,7 +26,7 @@ combined_data <- integrate_data(clinical_data, rnaseq_data)
 
 # Extract the aligned clinical data and raw counts for analysis
 clinical_df <- combined_data$clinical
-rna_counts <- combined_data$raw_counts
+log_expr <- combined_data$log_expr
 
 cat("--- Clinical and RNA-seq data successfully integrated. ---\n")
 
@@ -34,20 +34,14 @@ cat("--- Clinical and RNA-seq data successfully integrated. ---\n")
 # SECTION 2: RUN DIFFERENTIAL EXPRESSION TO GET GENE RANKING ----
 # ===============================================================
 cat("--- Re-running differential expression to get ranked gene list... ---\n")
-# NOTE: Because we are using the imputed clinical data, we no longer need
-# to manually filter for samples with missing IDH status.
-dds <- DESeqDataSetFromMatrix(countData = rna_counts,
-                              colData = clinical_df,
-                              design = ~ IDH_mutation_status)
-dds <- DESeq(dds)
-res <- results(dds, contrast=c("IDH_mutation_status", "Wildtype", "Mutant"))
-res_df <- as.data.frame(res)
+# limma-trend on log2 expression, as in Lesson 20 (positive = higher in IDH-wildtype).
+res_df <- de_idh_limma(log_expr, clinical_df)
 
 # --- Create Ranked Gene List ---
 # GSEA requires a list of all genes, ranked by a metric. We will rank
-# them by the `stat` column from DESeq2 (a measure of effect size and significance).
+# them by the moderated t-statistic from limma (it reflects effect size and precision).
 # We must also remove genes with NA p-values.
-gene_list <- res_df$stat
+gene_list <- res_df$t
 names(gene_list) <- rownames(res_df)
 gene_list <- gene_list[!is.na(gene_list)]
 gene_list <- sort(gene_list, decreasing = TRUE)
@@ -59,7 +53,7 @@ cat("--- Gene list successfully ranked. ---\n")
 cat("--- Performing GSEA on Hallmark gene sets... ---\n")
 # Download the "Hallmark" gene sets from the MSigDB database. This is a
 # well-curated collection of 50 key cancer-related pathways.
-h_gene_sets <- msigdbr(species = "Homo sapiens", category = "H")
+h_gene_sets <- msigdbr(species = "Homo sapiens", collection = "H")
 h_gene_sets <- dplyr::select(h_gene_sets, gs_name, gene_symbol)
 
 # Run GSEA.

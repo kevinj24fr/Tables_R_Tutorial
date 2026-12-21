@@ -156,7 +156,9 @@ cat("Models may be well-calibrated overall but miscalibrated in subgroups.\n")
 cat("Always check calibration in key clinical subgroups.\n\n")
 
 # Get predictions at 2 years
-surv_pred_2yr <- survest(cph_model, times = 730)$surv
+# newdata is essential: without it, survest() returns one curve for an average
+# patient and every subgroup receives the same prediction.
+surv_pred_2yr <- as.numeric(survest(cph_model, newdata = clinical_data, times = 730)$surv)
 clinical_data$pred_2yr <- surv_pred_2yr
 
 # Check calibration by Grade
@@ -167,9 +169,8 @@ grade_cal <- clinical_data %>%
     Mean_Predicted = mean(pred_2yr, na.rm = TRUE),
     # Observed 2-year survival
     Observed = {
-      fit <- survfit(Surv(OS, Censor) ~ 1, data = cur_data())
-      idx <- which.min(abs(fit$time - 730))
-      if (length(idx) > 0) fit$surv[idx] else NA
+      fit <- survfit(Surv(OS, Censor) ~ 1, data = pick(OS, Censor))
+      summary(fit, times = 730)$surv
     },
     .groups = "drop"
   ) %>%
@@ -185,9 +186,8 @@ idh_cal <- clinical_data %>%
     n = n(),
     Mean_Predicted = mean(pred_2yr, na.rm = TRUE),
     Observed = {
-      fit <- survfit(Surv(OS, Censor) ~ 1, data = cur_data())
-      idx <- which.min(abs(fit$time - 730))
-      if (length(idx) > 0) fit$surv[idx] else NA
+      fit <- survfit(Surv(OS, Censor) ~ 1, data = pick(OS, Censor))
+      summary(fit, times = 730)$surv
     },
     .groups = "drop"
   ) %>%

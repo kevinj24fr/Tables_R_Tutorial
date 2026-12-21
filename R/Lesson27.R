@@ -28,7 +28,7 @@ clinical_data <- impute_clinical_data(raw_clinical)
 rnaseq_data <- load_rnaseq_data("Data/CGGA.mRNAseq_325.RSEM.20200506.txt")
 combined <- integrate_data(clinical_data, rnaseq_data)
 
-expr_matrix <- combined$vst_counts
+expr_matrix <- combined$log_expr
 clinical_df <- combined$clinical
 
 cat("=" %>% rep(70) %>% paste(collapse = ""), "\n")
@@ -45,7 +45,7 @@ cat("=" %>% rep(70) %>% paste(collapse = ""), "\n\n")
 cat("--- SECTION 1: Loading Hallmark Gene Sets from MSigDB ---\n\n")
 
 # Get human Hallmark gene sets
-hallmark_sets <- msigdbr(species = "Homo sapiens", category = "H")
+hallmark_sets <- msigdbr(species = "Homo sapiens", collection = "H")
 
 # Convert to list format required by GSVA
 hallmark_list <- split(hallmark_sets$gene_symbol, hallmark_sets$gs_name)

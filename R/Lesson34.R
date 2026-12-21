@@ -22,12 +22,12 @@
 source("R/utils.R")
 load_required_packages(c("survival", "rms", "survminer", "ggplot2", "dplyr"))
 
-# Load development cohort (325 patients)
+# Load development cohort
 raw_clinical <- load_clinical_data("Data/ClinicalData.xlsx")
 dev_data <- impute_clinical_data(raw_clinical)
 
 # Load validation cohort (693 patients)
-val_clinical <- read.delim("Data/Validation_Cohort/CGGA.mRNAseq_693_clinical.20200506.txt",
+val_clinical <- read.delim(validation_file("CGGA.mRNAseq_693_clinical.20200506.txt"),
                            sep = "\t", stringsAsFactors = FALSE)
 
 # Standardize column names in validation data
@@ -220,6 +220,39 @@ if (c_index_external >= c_index_internal - 0.05) {
 } else {
   cat("- External C-index dropped → some overfitting or population differences\n")
 }
+
+# ===============================================================
+# SECTION 5B: DOES 1p/19q IMPROVE THE MODEL?
+# ===============================================================
+# The WHO 2021 classification separates oligodendroglioma (IDH-mutant, 1p/19q
+# codeleted) from IDH-mutant astrocytoma. Replacing IDH status with this
+# three-level type should help. We test that in BOTH cohorts, on the same
+# complete cases for both models.
+cat("\n--- SECTION 5B: Adding 1p/19q Codeletion ---\n\n")
+
+codel_col <- grep("1p19q", names(val_data), value = TRUE)
+val_data$Glioma_type <- classify_glioma(val_data$IDH_mutation_status,
+                                        ifelse(val_data[[codel_col]] %in% c("Codel", "Non-codel"),
+                                               val_data[[codel_col]], NA))
+type_vars <- c("OS", "Censor", "Age", "Grade", "Glioma_type", "MGMTp_methylation_status")
+dev_cc <- as.data.frame(filter_complete_cases(raw_clinical, type_vars))
+val_cc <- filter_complete_cases(val_data, type_vars)
+
+m_idh <- coxph(Surv(OS, Censor) ~ Age + Grade + IDH_mutation_status + MGMTp_methylation_status, data = dev_cc)
+m_type <- coxph(Surv(OS, Censor) ~ Age + Grade + Glioma_type + MGMTp_methylation_status, data = dev_cc)
+cat("Likelihood ratio test in the development cohort:\n")
+print(anova(m_idh, m_type))
+
+type_table <- data.frame(
+  Model = c("IDH status", "IDH + 1p/19q type"),
+  Development_C = round(c(c_index(dev_cc$OS, dev_cc$Censor, predict(m_idh, type = "lp")),
+                          c_index(dev_cc$OS, dev_cc$Censor, predict(m_type, type = "lp"))), 3),
+  External_C = round(c(c_index(val_cc$OS, val_cc$Censor, predict(m_idh, val_cc, type = "lp")),
+                       c_index(val_cc$OS, val_cc$Censor, predict(m_type, val_cc, type = "lp"))), 3)
+)
+print(type_table, row.names = FALSE)
+cat("\nA tiny p-value in development is not the same as better prediction in new patients.\n")
+cat("1p/19q is still required to classify the tumor; that is a separate question from the C-index.\n")
 
 # ===============================================================
 # SECTION 6: SUMMARY

@@ -1,5 +1,5 @@
 # ===============================================================
-# LESSON 20: EXPLORATORY ANALYSIS OF TRANSCRIPTOMIC DATA (PCA)
+# LESSON 19: EXPLORATORY ANALYSIS OF TRANSCRIPTOMIC DATA (PCA)
 # ===============================================================
 #
 # OBJECTIVE:
@@ -12,9 +12,8 @@
 
 # SECTION 0: SETUP ---------------------------------------------
 source("R/utils.R")
-# We add DESeq2 for its robust data structures and normalization/transformation tools.
-load_required_packages(c("dplyr", "ggplot2", "readxl", "DESeq2"))
-cat("--- LESSON 20: Exploratory Transcriptomic Analysis (PCA) ---\n")
+load_required_packages(c("dplyr", "ggplot2", "readxl"))
+cat("--- LESSON 19: Exploratory Transcriptomic Analysis (PCA) ---\n")
 
 # ===============================================================
 # SECTION 1: LOAD AND INTEGRATE CLINICAL AND RNA-SEQ DATA -------
@@ -25,9 +24,9 @@ clinical_data <- impute_clinical_data(raw_clinical_data) # Use imputed data
 rnaseq_data <- load_rnaseq_data(file.path("Data", "CGGA.mRNAseq_325.RSEM.20200506.txt"))
 combined_data <- integrate_data(clinical_data, rnaseq_data)
 
-# Extract the aligned clinical data and the DESeqTransform object
+# Extract the aligned clinical data and the log2 expression matrix
 clinical_df <- combined_data$clinical
-vsd <- combined_data$vsd # Use the vsd object directly
+log_expr <- combined_data$log_expr
 
 cat("--- Clinical and RNA-seq data successfully integrated. ---\n")
 
@@ -36,13 +35,13 @@ cat("--- Clinical and RNA-seq data successfully integrated. ---\n")
 # ===============================================================
 cat("--- Generating PCA plots... ---\n")
 
-# The plotPCA function from DESeq2 is a convenient wrapper that uses the vsd object.
+# plot_expression_pca() (in R/utils.R) runs PCA on the 500 most variable genes.
 # We specify the clinical variables we want to color the points by.
-p1 <- plotPCA(vsd, intgroup = "IDH_mutation_status") +
+p1 <- plot_expression_pca(log_expr, clinical_df, "IDH_mutation_status") +
   labs(title = "PCA of Tumor Samples by IDH Status") + theme_minimal()
-p2 <- plotPCA(vsd, intgroup = "Grade") +
+p2 <- plot_expression_pca(log_expr, clinical_df, "Grade") +
   labs(title = "PCA of Tumor Samples by WHO Grade") + theme_minimal()
-p3 <- plotPCA(vsd, intgroup = "MGMTp_methylation_status") +
+p3 <- plot_expression_pca(log_expr, clinical_df, "MGMTp_methylation_status") +
   labs(title = "PCA of Tumor Samples by MGMT Status") + theme_minimal()
 
 # Print plots to the console
@@ -65,8 +64,8 @@ cat("--- PCA plots saved to the 'plots' directory. ---\n")
 #
 # 2. Try coloring the PCA plot by a different variable, such as 'PRS_type'
 #    or 'Gender'. Do these variables show a clear separation?
-#    Hint: `plotPCA(vsd, intgroup = "Gender")`
+#    Hint: `plot_expression_pca(log_expr, clinical_df, "Gender")`
 #
 # 3. PCA only shows the first two principal components. You can access the
 #    underlying data and plot PC3 vs PC4 to see if other patterns emerge.
-#    Hint: `pcaData <- plotPCA(vsd, returnData=TRUE)` then use ggplot on pcaData.
+#    Hint: `plot_expression_pca(log_expr, clinical_df, "Grade", pcs = c(3, 4))`
