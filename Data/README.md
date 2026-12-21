@@ -16,7 +16,7 @@ All data come from the Chinese Glioma Genome Atlas (CGGA) ([1](#references)), <h
 2. Download the clinical data, the read counts and the RSEM expression of the **mRNAseq_693** dataset.
 3. Unzip the files into `Data/Validation_Cohort/`.
 
-Lessons 34 to 36 need the clinical file. The replication section of Lesson 20 also needs the read counts. Lesson 37 needs the clinical and RSEM files.
+Lessons 34 to 36 need the clinical file. The replication section of Lesson 20 also needs the read counts. Lessons 37 to 39 need the clinical and RSEM files, Lesson 40 the clinical file.
 
 ## The expression matrix is not a count matrix
 

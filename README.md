@@ -1,9 +1,10 @@
 # Clinical and Transcriptomic Data Analysis in R
 
 [![R](https://img.shields.io/badge/R-4.4%2B-blue.svg)](https://www.r-project.org/)
+[![Tests](https://github.com/kevinj24fr/Tables_R_Tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/kevinj24fr/Tables_R_Tutorial/actions/workflows/tests.yml)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Thirty-seven lessons that take a real glioma cohort from the first histogram to an external comparison of pretrained AI models with Cox regression. Each lesson is one runnable R script with a short written guide.
+Forty-one lessons that take a real glioma cohort from the first histogram to pretrained AI models, conformal prediction and target trial emulation. Each lesson is one runnable R script with a short written guide.
 
 The data come from the Chinese Glioma Genome Atlas ([1](#references)): 325 patients for development and 693 for validation.
 
@@ -13,6 +14,7 @@ The data come from the Chinese Glioma Genome Atlas ([1](#references)): 325 patie
 - **Outcomes are never imputed.** Missing covariates are multiply imputed and pooled with Rubin's rules ([4](#references)).
 - **The patient is the statistical unit.**
 - **Negative results are reported as such.** Several lessons end without a finding, on purpose.
+- **Methods are tested before use.** Newer methods are first run on simulated data with a known answer.
 - **Validation decides.** Models are judged by discrimination, calibration and net benefit, preferably in patients they have not seen ([5](#references)).
 
 ## Selected results
@@ -25,6 +27,10 @@ The data come from the Chinese Glioma Genome Atlas ([1](#references)): 325 patie
 | Does adding 1p/19q improve external discrimination? | No: C-index 0.710 and 0.711, despite p = 2e-8 in development | [34](docs/Lesson34.md) |
 | Does a random survival forest beat Cox regression? | No: 0.702 versus 0.710 in external patients | [36](docs/Lesson36.md) |
 | Do pretrained AI models beat Cox regression? | Not reliably: C-index 0.729 and 0.731 versus 0.719; both intervals include zero | [37](docs/Lesson37.md) |
+| Does a gene signature beat random genes? | Not here: 94th percentile of random sets, and no gain over clinical variables | [38](docs/Lesson38.md) |
+| Would another sample select the same genes? | No: 525 genes across 200 samples, none in more than half | [39](docs/Lesson39.md) |
+| Can a 90% survival bound be trusted in new patients? | On average: coverage 0.915 in external patients | [40](docs/Lesson40.md) |
+| Can a useless treatment look effective? | Yes: hazard ratio 0.41 from immortal time alone (simulation) | [41](docs/Lesson41.md) |
 
 ![Log2 fold changes between IDH-wildtype and IDH-mutant glioma in two independent cohorts](plots/Lesson20_Replication_693.png)
 
@@ -43,12 +49,19 @@ Rscript R/Lesson1.R        # run a lesson
 Run every script from the project root. Plots are written to `plots/`.
 
 - Lessons 1 to 33 run with the files in this repository. Lesson 20 skips its replication section if the validation cohort is missing.
-- Lessons 34 to 37 need the CGGA 693 cohort. See [Data/README.md](Data/README.md) for the download.
+- Lessons 34 to 40 need the CGGA 693 cohort. See [Data/README.md](Data/README.md) for the download.
 - Lesson 37 also uses Python 3.12 for the pretrained models. It runs without them if Python is not set up.
+- Lesson 41 simulates its data and needs no files.
 - Lesson 26 needs the output of Lesson 24.
-- Most lessons finish within a minute. Lesson 20 takes about three minutes with the replication section, Lesson 37 about two.
+- Most lessons finish within a minute. Lesson 20 takes about three minutes with the replication section, Lessons 37 and 39 about two.
 
-The scripts were last run in full with R 4.5.1.
+The results were produced with R 4.5.1. `renv.lock` records the package versions. To install exactly these versions into a separate project library:
+
+```r
+install.packages("renv")
+renv::init(bare = TRUE)
+renv::restore()
+```
 
 ## Lessons
 
@@ -114,6 +127,15 @@ The scripts were last run in full with R 4.5.1.
 | [36](docs/Lesson36.md) | Random Survival Forest versus Cox |
 | [37](docs/Lesson37.md) | Do Pretrained AI Models Beat Cox Regression? |
 
+### Part 6. Testing the claims (38-41)
+
+| Lesson | Topic |
+|---|---|
+| [38](docs/Lesson38.md) | Is a Gene Signature Better Than Random Genes? |
+| [39](docs/Lesson39.md) | Would Another Sample Give the Same Model? |
+| [40](docs/Lesson40.md) | How Sure Is the Prediction for One Patient? |
+| [41](docs/Lesson41.md) | Emulating a Target Trial |
+
 A summary of the main analyses is in [docs/report.md](docs/report.md).
 
 ## Repository layout
@@ -123,8 +145,9 @@ R/        setup.R, utils.R and one script per lesson
 python/   pretrained models for Lesson 37
 docs/     one guide per lesson, and the report
 Data/     clinical and expression data, with documentation
-tests/    checks for the shared functions
+tests/    checks for the shared functions, run on every push
 plots/    figures written by the lessons
+renv.lock package versions used for the results
 ```
 
 ## Limits of the dataset

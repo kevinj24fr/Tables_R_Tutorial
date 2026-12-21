@@ -4,7 +4,7 @@ A summary of the analyses in this repository. Each result names the lesson that 
 
 ## Summary
 
-We analyzed 313 patients with glioma and known survival from the CGGA mRNAseq_325 series ([1](#references)), with 218 deaths. IDH status and grade were strongly associated with survival. MGMT methylation was not significantly associated with survival, and the data could not test whether it modifies the association with temozolomide. A model with age, grade, IDH and MGMT reached a C-index of 0.710 in 476 patients of a second CGGA cohort. Adding 1p/19q did not change external discrimination, and a random survival forest did not exceed Cox regression. Two pretrained AI models showed no reliable gain either. Genes that distinguish IDH-wildtype from IDH-mutant tumors replicated completely.
+We analyzed 313 patients with glioma and known survival from the CGGA mRNAseq_325 series ([1](#references)), with 218 deaths. IDH status and grade were strongly associated with survival. MGMT methylation was not significantly associated with survival, and the data could not test whether it modifies the association with temozolomide. A model with age, grade, IDH and MGMT reached a C-index of 0.710 in 476 patients of a second CGGA cohort. Adding 1p/19q did not change external discrimination, and a random survival forest did not exceed Cox regression. Two pretrained AI models showed no reliable gain either. Gene signatures did not exceed random gene sets of the same size and added nothing to clinical variables in external patients. Genes that distinguish IDH-wildtype from IDH-mutant tumors replicated completely.
 
 ## Methods
 
@@ -70,6 +70,10 @@ Grade dominated the model. Grade alone gave nearly the same net benefit as the f
 
 *Risk groups in the development data. The separation is optimistic.*
 
+Predictions for individual patients are less certain than the C-index suggests. Across 200 bootstrap samples, the predicted two-year risk of a typical external patient spanned 26 percentage points (Lesson 39). A 90% lower bound for survival held in 0.915 of external patients (95% interval 0.888 to 0.941), with a median of about six months (Lesson 40).
+
+![Prediction instability](../plots/Lesson39_Prediction_Instability.png)
+
 ## 5. Expression
 
 Grade and IDH status were each associated with 44% of the variance of the first principal component. MGMT accounted for 3% (Lesson 19).
@@ -79,6 +83,10 @@ Grade and IDH status were each associated with 44% of the variance of the first 
 Of 126 genes that differed strongly by IDH status, 122 were measured in the 693 cohort and all 122 replicated (Lesson 20).
 
 ![Fold changes in two cohorts](../plots/Lesson20_Replication_693.png)
+
+Expression signatures did not add prognostic information. In external patients, random sets of 20 genes had a median C-index of 0.678, and all 500 were significant. A LASSO signature reached the 94th percentile of random sets. Within the same molecular type and grade, its C-index was 0.546. The 20 strongest genes changed the clinical C-index by 0.004 (95% interval -0.013 to 0.022, Lesson 38). This does not confirm the gain seen in the internal split of Lesson 21.
+
+![Signatures against random sets](../plots/Lesson38_Signatures_vs_Random.png)
 
 Clustering on published glioblastoma markers ([7](#references)) gave two large groups that mostly followed IDH status and grade. The neural cluster (11 patients) was consistent with normal brain in the sample, and the classical cluster held only 2 patients (Lessons 24 and 25).
 
@@ -95,7 +103,7 @@ Clustering on published glioblastoma markers ([7](#references)) gave two large g
 
 ## Reproducibility
 
-Run `Rscript R/setup.R`, then the lesson scripts from the project root. Results were produced with R 4.5.1.
+Run `Rscript R/setup.R`, then the lesson scripts from the project root. Results were produced with R 4.5.1 and the package versions in `renv.lock`.
 
 ## References
 

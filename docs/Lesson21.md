@@ -27,7 +27,7 @@ The gain is 0.058, with a 95% bootstrap interval of 0.005 to 0.120. The signatur
 
 - The gene score is fitted and then reused in the same training patients, which inflates its coefficient (HR 6.4 per unit). In that model the IDH coefficient reverses sign, a symptom of overlap between the score and IDH status. Do not interpret the coefficients.
 - The selected genes change with the split. Treat the list as one of many near-equivalent solutions, not as biology.
-- The next step is to apply the fixed model to the 693 cohort. This requires harmonizing expression scales between cohorts.
+- The gain does not hold up in the 693 cohort. Lesson 38 tests signatures there, against random genes and a fuller clinical model. Lesson 39 shows how unstable the gene list is.
 - Current work extends this comparison to pretrained models of bulk transcriptomes ([2](#references)). Judge any such model by its gain over a simple baseline in external patients.
 
 ## References

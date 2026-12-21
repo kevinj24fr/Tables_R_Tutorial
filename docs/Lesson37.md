@@ -19,6 +19,8 @@ Without Python, the script runs the other models only. All computation is local.
 
 A prior-data fitted network is trained once on many synthetic datasets. For a new dataset it reads the training patients as context and predicts in one pass, without fitting or tuning. SurvivalPFN ([1](#references)) and SurvPFN ([2](#references)) apply this to censored outcomes. Both preprints report strong results on public benchmarks.
 
+The field moves quickly. SurvICL ([6](#references)), a preprint of October 2026, reports that earlier pretrained models do not beat Cox regression on small cohorts and that it does. Its code was announced, but no public release was found on 21 December 2026, so it is not tested here.
+
 ## Method
 
 | | |
@@ -82,7 +84,7 @@ With real outcomes the effect is small. Over all 64 sign combinations the C-inde
 
 ## Limits
 
-- One disease, one consortium and one pair of cohorts. This is not a verdict on foundation models.
+- One disease, one consortium and one pair of cohorts. This is not a verdict on foundation models. The direction of the coding effect may differ in other data.
 - The bootstrap covers sampling of test patients only. It does not include variation from the development sample or from tuning.
 - The 693 cohort includes recurrent tumors (176 of the 429 patients), and presentation type is not a predictor. In the 253 primary tumors the C-index is 0.760 for Cox, 0.772 for ridge Cox and 0.783 for SurvPFN.
 - Hallmark scores were scaled within each cohort. This uses the expression values of the external cohort, not its outcomes.
@@ -102,7 +104,8 @@ With real outcomes the effect is small. Over all 64 sign combinations the C-inde
 3. Ishwaran H, et al. Random survival forests. *Ann Appl Stat* 2008;2:841-860. [doi:10.1214/08-AOAS169](https://doi.org/10.1214/08-AOAS169)
 4. Chen T, Guestrin C. XGBoost: a scalable tree boosting system. *Proc 22nd ACM SIGKDD Int Conf Knowl Discov Data Min* 2016:785-794. [doi:10.1145/2939672.2939785](https://doi.org/10.1145/2939672.2939785)
 5. Simon N, et al. Regularization paths for Cox's proportional hazards model via coordinate descent. *J Stat Softw* 2011;39(5). [doi:10.18637/jss.v039.i05](https://doi.org/10.18637/jss.v039.i05)
+6. Alberge J, Bleistein L, Abécassis J, Le Morvan M, Varoquaux G, Holzmüller D. SurvICL: A foundation model for in-context survival analysis. Preprint, 2026. [arXiv:2610.22242](https://arxiv.org/abs/2610.22242)
 
 ---
 
-[Previous: Random Survival Forest versus Cox](Lesson36.md)
+[Previous: Random Survival Forest versus Cox](Lesson36.md) | [Next: Is a Gene Signature Better Than Random Genes?](Lesson38.md)

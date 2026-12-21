@@ -48,6 +48,10 @@ Rscript R/Lesson1.R
 | [`Lesson35.R`](Lesson35.R) | Decision Curve Analysis ([guide](../docs/Lesson35.md)) |
 | [`Lesson36.R`](Lesson36.R) | Random Survival Forest versus Cox ([guide](../docs/Lesson36.md)) |
 | [`Lesson37.R`](Lesson37.R) | Do Pretrained AI Models Beat Cox Regression? ([guide](../docs/Lesson37.md)) |
+| [`Lesson38.R`](Lesson38.R) | Is a Gene Signature Better Than Random Genes? ([guide](../docs/Lesson38.md)) |
+| [`Lesson39.R`](Lesson39.R) | Would Another Sample Give the Same Model? ([guide](../docs/Lesson39.md)) |
+| [`Lesson40.R`](Lesson40.R) | How Sure Is the Prediction for One Patient? ([guide](../docs/Lesson40.md)) |
+| [`Lesson41.R`](Lesson41.R) | Emulating a Target Trial ([guide](../docs/Lesson41.md)) |
 
 ## Shared functions
 
@@ -66,5 +70,8 @@ Rscript R/Lesson1.R
 | `is_count_matrix()` | Checks whether a matrix can hold read counts |
 | `de_idh_limma()` | limma-trend comparison by IDH status |
 | `plot_expression_pca()` | PCA plot colored by a clinical variable |
+| `load_cohort_pair()` | Development and external cohort with the same coding, optional scaled expression |
+| `cox_score_test()` | Univariable Cox test for every gene |
+| `ridge_cox()` | Ridge Cox regression with a fixed penalty |
 | `validation_file()` | Path to a validation file, with download instructions if missing |
 | `save_plot_both()` | Saves a plot as PDF and PNG |
