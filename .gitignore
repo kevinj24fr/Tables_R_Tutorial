@@ -27,3 +27,7 @@ Data/Lesson36_models.RData
 Data/transcriptomic_subtypes.RData
 .venv-lesson37/
 __pycache__/
+
+# renv project library, created only by users who restore renv.lock
+renv/
+.Rprofile

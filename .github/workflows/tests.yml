@@ -1,0 +1,32 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.1'
+          use-public-rspm: true
+      - name: Install the versions in renv.lock
+        run: |
+          options(renv.consent = TRUE, renv.config.repos.override = getOption("repos"))
+          install.packages("renv")
+          pkgs <- c("testthat", "dplyr", "readxl", "mice", "survival", "ggplot2", "glmnet", "limma")
+          renv::restore(lockfile = "renv.lock", library = .libPaths()[1], packages = pkgs, prompt = FALSE)
+          lock <- renv::lockfile_read("renv.lock")$Packages
+          for (p in pkgs) stopifnot(packageVersion(p) == lock[[p]]$Version)
+        shell: Rscript {0}
+      - name: All scripts parse
+        run: Rscript -e 'for (f in list.files("R", "[.]R$", full.names = TRUE)) parse(f)'
+      - name: Shared functions
+        run: Rscript tests/test_utils.R
+      - name: Lesson 41 (simulated data)
+        run: Rscript R/Lesson41.R
