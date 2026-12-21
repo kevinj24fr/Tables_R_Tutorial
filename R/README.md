@@ -52,6 +52,8 @@ Rscript R/Lesson1.R
 | [`Lesson39.R`](Lesson39.R) | Would Another Sample Give the Same Model? ([guide](../docs/Lesson39.md)) |
 | [`Lesson40.R`](Lesson40.R) | How Sure Is the Prediction for One Patient? ([guide](../docs/Lesson40.md)) |
 | [`Lesson41.R`](Lesson41.R) | Emulating a Target Trial ([guide](../docs/Lesson41.md)) |
+| [`Lesson42.R`](Lesson42.R) | Thousands of Cells, Few Patients ([guide](../docs/Lesson42.md)) |
+| `prepare_care.R` | Builds the files in `Data/CARE` from the public counts. Not needed to run the lessons |
 
 ## Shared functions
 

@@ -4,9 +4,9 @@
 [![Tests](https://github.com/kevinj24fr/Tables_R_Tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/kevinj24fr/Tables_R_Tutorial/actions/workflows/tests.yml)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Forty-one lessons that take a real glioma cohort from the first histogram to pretrained AI models, conformal prediction and target trial emulation. Each lesson is one runnable R script with a short written guide.
+Forty-two lessons that take real glioma cohorts from the first histogram to pretrained AI models, conformal prediction, target trial emulation and single-nucleus data. Each lesson is one runnable R script with a short written guide.
 
-The data come from the Chinese Glioma Genome Atlas ([1](#references)): 325 patients for development and 693 for validation.
+The data come from the Chinese Glioma Genome Atlas ([1](#references)): 325 patients for development and 693 for validation. The single-nucleus lesson uses the CARE glioblastoma study ([7](#references)).
 
 ## What this tutorial emphasizes
 
@@ -31,6 +31,7 @@ The data come from the Chinese Glioma Genome Atlas ([1](#references)): 325 patie
 | Would another sample select the same genes? | No: 525 genes across 200 samples, none in more than half | [39](docs/Lesson39.md) |
 | Can a 90% survival bound be trusted in new patients? | On average: coverage 0.915 in external patients | [40](docs/Lesson40.md) |
 | Can a useless treatment look effective? | Yes: hazard ratio 0.41 from immortal time alone (simulation) | [41](docs/Lesson41.md) |
+| What happens when nuclei are counted instead of patients? | 93% false positives in tests of cell composition, where 5% are expected | [42](docs/Lesson42.md) |
 
 ![Log2 fold changes between IDH-wildtype and IDH-mutant glioma in two independent cohorts](plots/Lesson20_Replication_693.png)
 
@@ -51,7 +52,7 @@ Run every script from the project root. Plots are written to `plots/`.
 - Lessons 1 to 33 run with the files in this repository. Lesson 20 skips its replication section if the validation cohort is missing.
 - Lessons 34 to 40 need the CGGA 693 cohort. See [Data/README.md](Data/README.md) for the download.
 - Lesson 37 also uses Python 3.12 for the pretrained models. It runs without them if Python is not set up.
-- Lesson 41 simulates its data and needs no files.
+- Lesson 41 simulates its data and needs no files. Lesson 42 uses the files in `Data/CARE`.
 - Lesson 26 needs the output of Lesson 24.
 - Most lessons finish within a minute. Lesson 20 takes about three minutes with the replication section, Lessons 37 and 39 about two.
 
@@ -136,6 +137,12 @@ renv::restore()
 | [40](docs/Lesson40.md) | How Sure Is the Prediction for One Patient? |
 | [41](docs/Lesson41.md) | Emulating a Target Trial |
 
+### Part 7. Single-nucleus data (42)
+
+| Lesson | Topic |
+|---|---|
+| [42](docs/Lesson42.md) | Thousands of Cells, Few Patients |
+
 A summary of the main analyses is in [docs/report.md](docs/report.md).
 
 ## Repository layout
@@ -160,7 +167,7 @@ renv.lock package versions used for the results
 
 ## Citation
 
-If you use the data, cite CGGA ([1](#references)). The code is released under the [MIT License](LICENSE).
+If you use the data, cite CGGA ([1](#references)) and, for Lesson 42, the CARE study ([7](#references)). The code is released under the [MIT License](LICENSE).
 
 ## References
 
@@ -170,3 +177,4 @@ If you use the data, cite CGGA ([1](#references)). The code is released under th
 4. White IR, Royston P. Imputing missing covariate values for the Cox model. *Stat Med* 2009;28:1982-1998. [doi:10.1002/sim.3618](https://doi.org/10.1002/sim.3618)
 5. Collins GS, et al. TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods. *BMJ* 2024;385:e078378. [doi:10.1136/bmj-2023-078378](https://doi.org/10.1136/bmj-2023-078378)
 6. Louis DN, et al. The 2021 WHO classification of tumors of the central nervous system: a summary. *Neuro-Oncology* 2021;23:1231-1251. [doi:10.1093/neuonc/noab106](https://doi.org/10.1093/neuonc/noab106)
+7. Spitzer A, et al. Deciphering the longitudinal trajectories of glioblastoma ecosystems by integrative single-cell genomics. *Nat Genet* 2025;57:1168-1178. [doi:10.1038/s41588-025-02168-4](https://doi.org/10.1038/s41588-025-02168-4)

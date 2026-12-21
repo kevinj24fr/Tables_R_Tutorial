@@ -73,4 +73,4 @@ The correct method is also the least precise: its estimates vary about 2.5 times
 
 ---
 
-[Previous: How Sure Is the Prediction for One Patient?](Lesson40.md)
+[Previous: How Sure Is the Prediction for One Patient?](Lesson40.md) | [Next: Thousands of Cells, Few Patients](Lesson42.md)

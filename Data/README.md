@@ -1,6 +1,6 @@
 # Data
 
-All data come from the Chinese Glioma Genome Atlas (CGGA) ([1](#references)), <http://www.cgga.org.cn>.
+Lessons 1 to 40 use the Chinese Glioma Genome Atlas (CGGA) ([1](#references)), <http://www.cgga.org.cn>. Lesson 42 uses the CARE glioblastoma study ([3](#references)).
 
 | File | Content | In repository |
 |---|---|---|
@@ -9,6 +9,18 @@ All data come from the Chinese Glioma Genome Atlas (CGGA) ([1](#references)), <h
 | `Validation_Cohort/CGGA.mRNAseq_693_clinical.20200506.txt` | Clinical data, 693 patients | No, download |
 | `Validation_Cohort/CGGA.mRNAseq_693.Read_Counts-genes.20220620.txt` | Read counts, 693 patients | No, download |
 | `Validation_Cohort/CGGA.mRNAseq_693.RSEM-genes.20200506.txt` | Normalized expression, 693 patients | No, download |
+
+## CARE single-nucleus data
+
+Derived from the public counts (GEO [GSE274546](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE274546)) and the cell types published by the authors ([GBM-CARE-WT](https://github.com/dravishays/GBM-CARE-WT), MIT License) with `R/prepare_care.R`.
+
+| File | Content |
+|---|---|
+| `CARE/care_samples.csv` | 121 tumors: patient, timepoint, stage from GEO, nuclei per cell type |
+| `CARE/care_pseudobulk.rds` | Summed read counts per tumor, for malignant cells and macrophages (TAM) |
+| `CARE/care_malignant_nuclei.rds` | 100 malignant nuclei per tumor, 2,000 genes |
+
+`Timepoint` is the order of sampling. Use `Stage` to select primary and recurrent tumors.
 
 ## Validation cohort
 
@@ -64,3 +76,4 @@ clinical <- load_clinical_data("Data/ClinicalData.xlsx")
 
 1. Zhao Z, et al. Chinese Glioma Genome Atlas (CGGA): a comprehensive resource with functional genomic data from Chinese glioma patients. *Genomics Proteomics Bioinformatics* 2021;19:1-12. [doi:10.1016/j.gpb.2020.10.005](https://doi.org/10.1016/j.gpb.2020.10.005)
 2. Louis DN, et al. The 2021 WHO classification of tumors of the central nervous system: a summary. *Neuro-Oncology* 2021;23:1231-1251. [doi:10.1093/neuonc/noab106](https://doi.org/10.1093/neuonc/noab106)
+3. Spitzer A, et al. Deciphering the longitudinal trajectories of glioblastoma ecosystems by integrative single-cell genomics. *Nat Genet* 2025;57:1168-1178. [doi:10.1038/s41588-025-02168-4](https://doi.org/10.1038/s41588-025-02168-4)
