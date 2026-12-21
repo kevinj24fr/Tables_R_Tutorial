@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](https://www.r-project.org/)
 
-> **An integrated, code-first learning resource for clinical and transcriptomic data analysis.**
+> **An integrated, code-first learning resource for clinical and transcriptomic data analysis in oncology.**
 
 ---
 
@@ -21,10 +21,12 @@ This repository provides a structured, hands-on curriculum for integrated clinic
 
 ## Key Features
 
-### Structured Curriculum (Lessons 1–25)
+### Structured Curriculum (Lessons 1–36)
 - **Part 1: Clinical Data Analysis (Lessons 1–18)**: Covers foundational statistics, from exploratory data analysis and survival modeling to the creation and validation of a clinical risk score.
 - **Part 2: Transcriptomic Data Analysis (Lessons 19–25)**: Introduces transcriptomic analysis, including PCA, differential expression, pathway analysis (GSEA), and the construction of an integrated clinical-genomic prognostic model.
-- **Part 3: Critical Quality Control (Lesson 25)**: Provides a comprehensive framework for detecting contamination and technical artifacts in molecular data, an essential step for robust scientific conclusions.
+- **Part 3: Integrated Analysis and Validation (Lesson 26)**: A capstone lesson on the clinical and prognostic characterization of novel transcriptomic subtypes, bridging molecular discoveries with clinical outcomes.
+- **Part 4: Advanced Methods (Lessons 27–33)**: Publication-ready advanced topics including proper model evaluation (time-dependent AUC, calibration, bootstrap validation), causal inference (propensity score matching), and systems biology (deconvolution, WGCNA).
+- **Part 5: External Validation (Lessons 34–36)**: External validation on an independent cohort (CGGA, n=693), including nomograms, decision curve analysis, and machine learning comparison (Random Survival Forest vs Cox).
 
 ### Visualization and Reproducibility
 - Publication-ready plots are automatically saved to the `plots/` directory for all analyses.
@@ -91,6 +93,17 @@ This repository provides a structured, hands-on curriculum for integrated clinic
 - **Lesson 23: Discovery of novel predictive biomarkers of treatment response**
 - **Lesson 24: Comprehensive transcriptomic subtype discovery with differential expression and pathway analysis**
 - **Lesson 25: Biological validation of rare molecular subtypes - contamination detection and quality control**
+- **Lesson 26: Integrated Analysis and Validation**
+- **Lesson 27: ssGSEA - Scoring samples for known gene signatures**
+- **Lesson 28: Time-dependent AUC for prognostic model evaluation**
+- **Lesson 29: Calibration - Predicted vs observed survival**
+- **Lesson 30: Bootstrap internal validation (optimism correction)**
+- **Lesson 31: Propensity score matching for treatment comparisons**
+- **Lesson 32: Cell type deconvolution from bulk RNA-seq**
+- **Lesson 33: WGCNA - Weighted gene co-expression network analysis**
+- **Lesson 34: Nomogram - Visual risk prediction with external validation**
+- **Lesson 35: Decision curve analysis - Clinical utility assessment**
+- **Lesson 36: Random survival forest vs Cox regression comparison**
 
 ---
 
@@ -101,15 +114,16 @@ Tables_R_Tutorial/
 ├── R/                          # R scripts
 │   ├── setup.R                 # Package installation and verification
 │   ├── utils.R                 # Helper functions
-│   ├── Lesson1.R … Lesson25.R  # All lessons
+│   ├── Lesson1.R … Lesson36.R  # All lessons
 │   └── README.md               # Script documentation
 ├── Data/
-│   ├── ClinicalData.xlsx       # Main clinical dataset
+│   ├── ClinicalData.xlsx       # Main clinical dataset (n=325)
 │   ├── CGGA.mRNAseq_...txt     # RNA-seq expression data
+│   ├── Validation_Cohort/      # External validation data (n=693)
 │   └── README.md               # Data documentation
 ├── docs/                       # Narrative explanations and reports
 │   ├── report.md               # Synthesized whitepaper of key findings
-│   └── Lesson1.md … Lesson25.md # Detailed lesson-specific tutorials
+│   └── Lesson1.md … Lesson36.md # Detailed lesson-specific tutorials
 ├── plots/                      # Auto-saved plots from all lessons
 ├── LICENSE
 └── README.md                   # This file
@@ -133,7 +147,7 @@ See `Data/README.md` for full variable documentation.
 ## Documentation
 - Detailed, narrative tutorials for each lesson are available in the `docs/` directory.
 - The `docs/report.md` file provides a comprehensive whitepaper synthesizing the key biological and clinical findings from the entire analysis pipeline.
-- **Special focus on Lesson 25**: A comprehensive contamination detection framework essential for quality control in molecular subtyping.
+- **Special focus on Lesson 26**: A capstone lesson integrating transcriptomic subtypes with clinical data to assess prognostic significance and clinical associations.
 
 ## License
 

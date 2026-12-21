@@ -58,7 +58,7 @@ for (lvl in levels(df$MGMTp_methylation_status)) {
     data = df_subset,
     pval = TRUE,
     conf.int = TRUE,
-    risk.table = TRUE,
+    risk.table = TRUE, legend = "top",
     title = paste("Effect of TMZ in MGMT-", lvl, "Patients"),
     xlab = "Time (days)",
     legend.title = "Treatment",

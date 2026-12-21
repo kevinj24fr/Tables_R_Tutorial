@@ -181,7 +181,7 @@ for (chemo_group in c("No", "TMZ")) {
     data = subset_data,
     pval = TRUE,
     conf.int = TRUE,
-    risk.table = TRUE,
+    risk.table = TRUE, legend = "top",
     legend.labs = c("Low Expression", "High Expression"),
     legend.title = paste("Expression of", top_gene),
     palette = c("#0073C2FF", "#EFC000FF"),
@@ -204,7 +204,7 @@ for (chemo_group in c("No", "TMZ")) {
 # Note: If both groups were skipped, this will save an empty plot.
 if (length(km_plots) > 0) {
   final_plot <- arrange_ggsurvplots(km_plots, print = FALSE, ncol = length(km_plots), nrow = 1)
-  save_plot_both("Lesson23_Predictive_Biomarker_Analysis.pdf", final_plot, width = 18, height = 9)
+  save_plot_both(final_plot, "Lesson23_Predictive_Biomarker_Analysis", width = 18, height = 9)
 }
 
 message("--- Predictive biomarker analysis complete. Plots saved to 'plots' directory. ---")

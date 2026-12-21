@@ -80,9 +80,10 @@ if (all(c("OS", "Censor") %in% names(data))) {
     if (!is.null(fit)) {
       s <- summary(fit)
       # Extract HR, 95% CI, and p-value
+      # Note: s$coefficients[, "Pr(>|z|)"] gives per-coefficient p-values
       results[[v]] <- data.frame(Term = rownames(s$coef), HR = s$conf.int[,1],
                                  Lower = s$conf.int[,3], Upper = s$conf.int[,4],
-                                 p = s$waldtest["pvalue"])
+                                 p = s$coefficients[, "Pr(>|z|)"])
     }
   }
   if (length(results) > 0) {

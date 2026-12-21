@@ -58,7 +58,7 @@ p_km_joint <- ggsurvplot(
   data = df,
   pval = TRUE,
   conf.int = TRUE,
-  risk.table = TRUE,
+  risk.table = TRUE, legend = "top",
   legend.title = "IDH-MGMT Group",
   palette = "jco", # Use a colorblind-friendly palette
   title = "Survival by IDH-MGMT Joint Group",

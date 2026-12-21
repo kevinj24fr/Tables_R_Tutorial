@@ -48,7 +48,7 @@ p_km_rt <- ggsurvplot(
   data = df,
   pval = TRUE,
   conf.int = TRUE,
-  risk.table = TRUE,
+  risk.table = TRUE, legend = "top",
   title = "Unadjusted Survival by Radiotherapy",
   xlab = "Time (days)",
   legend.title = "Treatment",

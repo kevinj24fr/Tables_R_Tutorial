@@ -179,6 +179,21 @@ impute_clinical_data <- function(df, seed = 123) {
   return(df_complete)
 }
 
+#' @title Filter to Complete Cases for Specified Columns
+#' @description Returns rows with no missing values in the specified columns.
+#' @param df A data frame.
+#' @param cols A character vector of column names to check for completeness.
+#' @return A data frame with only complete cases for the specified columns.
+filter_complete_cases <- function(df, cols) {
+  cols_present <- intersect(cols, names(df))
+  if (length(cols_present) == 0) {
+    warning("None of the specified columns found in data frame.")
+    return(df)
+  }
+  complete_rows <- complete.cases(df[, cols_present, drop = FALSE])
+  df[complete_rows, ]
+}
+
 #' @title A Consistent ggplot2 Theme for Clinical Plots
 #' @description Creates a clean, minimal theme to be applied to all plots
 #'   for a consistent and professional look.

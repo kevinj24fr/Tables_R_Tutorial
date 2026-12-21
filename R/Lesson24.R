@@ -233,7 +233,7 @@ km_plot <- ggsurvplot(
   data = aligned_clinical,
   pval = TRUE,
   conf.int = FALSE,
-  risk.table = TRUE,
+  risk.table = TRUE, legend = "top",
   title = "Survival by Molecular Subtype",
   xlab = "Time (days)",
   legend.title = "Molecular Subtype",

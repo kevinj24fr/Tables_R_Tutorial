@@ -74,9 +74,17 @@ cat("\n--- Evaluating the model on the test data... ---\n")
 test_data$Score <- predict(model_trained, newdata = test_data, type = "lp")
 
 # Stratify the *test* patients into risk groups based on their scores.
-# The quantile breaks should be derived from the test set scores.
+# CRITICAL: The quantile breaks must come from the TRAINING set, not test set.
+# Using test set statistics to stratify test data is DATA LEAKAGE.
+train_data$Score <- predict(model_trained, newdata = train_data, type = "lp")
+train_breaks <- quantile(train_data$Score, probs = c(0, 1/3, 2/3, 1), na.rm = TRUE)
+
+# Apply training-derived breaks to test data
+# Note: Some test patients may fall outside training range, so we extend bounds
+train_breaks[1] <- -Inf
+train_breaks[4] <- Inf
 test_data$RiskStratum <- cut(test_data$Score,
-                             breaks = quantile(test_data$Score, probs = c(0, 1/3, 2/3, 1), na.rm = TRUE),
+                             breaks = train_breaks,
                              labels = c("Low Risk", "Medium Risk", "High Risk"),
                              include.lowest = TRUE)
 
@@ -97,7 +105,7 @@ p_km_test <- ggsurvplot(
   data = test_data,
   pval = TRUE,
   conf.int = TRUE,
-  risk.table = TRUE,
+  risk.table = TRUE, legend = "top",
   title = "Validated Survival by Risk Group (Test Set)",
   xlab = "Time (days)",
   legend.title = "Risk Group",

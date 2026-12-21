@@ -63,11 +63,18 @@ print(point_map)
 # SECTION 3: CALCULATE TOTAL SCORE AND STRATIFY PATIENTS --------
 # Now we apply this point system to each patient to get their total
 # risk score and then stratify them into risk groups.
+#
+# WARNING: This lesson demonstrates the concept of risk stratification,
+# but fitting and evaluating on the same data is OVERFITTING. The
+# separation shown in the KM plot below is optimistic. See Lesson 18
+# for proper train/test validation that gives unbiased performance estimates.
 # ===============================================================
 # The 'predict()' function calculates the linear predictor (risk score) for each patient.
 df$Score <- predict(fit, type = "lp")
 
 # We can use 'cut()' to divide the continuous scores into tertiles (three equal-sized groups).
+# NOTE: In practice, tertile thresholds should be determined from a training set
+# and applied to a held-out test set. Here we use the full data for illustration only.
 df$RiskStratum <- cut(df$Score,
                       breaks = quantile(df$Score, probs = c(0, 1/3, 2/3, 1), na.rm = TRUE),
                       labels = c("Low Risk", "Medium Risk", "High Risk"),
@@ -86,7 +93,7 @@ p_km_score <- ggsurvplot(
   data = df,
   pval = TRUE,
   conf.int = TRUE,
-  risk.table = TRUE,
+  risk.table = TRUE, legend = "top",
   title = "Survival by Prognostic Score Risk Group",
   xlab = "Time (days)",
   legend.title = "Risk Group",

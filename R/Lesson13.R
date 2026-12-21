@@ -29,13 +29,28 @@ ml_data <- data
 # --- 1A: Feature Engineering: Creating a Binary Outcome ---
 # ML models for classification need a categorical outcome to predict.
 # Here, we "engineer" a new feature: survival at 1 year.
+#
+# IMPORTANT: Patients censored before 1 year are EXCLUDED because we don't
+# know their true 1-year status. Including them as "Deceased" would be wrong.
 if (all(c("OS", "Censor") %in% names(ml_data))) {
-  # Note: Since 'OS' and 'Censor' are now imputed, there should be no NAs
-  # in the outcome variable from this step.
-  ml_data$survival_1year <- factor(
-    ifelse(ml_data$OS >= 365, "Alive", # If OS > 365 days, they were alive at 1 year.
-           ifelse(ml_data$OS < 365 & ml_data$Censor == 1, "Deceased", "Deceased")) # Simplified logic for imputed data
+  # First, identify patients with known 1-year status:
+  # - OS >= 365: Definitely alive at 1 year (regardless of censor status)
+  # - OS < 365 AND Censor == 1: Died before 1 year
+  # - OS < 365 AND Censor == 0: Censored before 1 year (UNKNOWN - exclude)
+
+  ml_data$survival_1year <- ifelse(
+    ml_data$OS >= 365, "Alive",
+    ifelse(ml_data$Censor == 1, "Deceased", NA)  # Censored before 1 year = unknown
   )
+
+  # Report how many were excluded
+  n_excluded <- sum(is.na(ml_data$survival_1year))
+  cat("Patients censored before 1 year (excluded):", n_excluded, "\n")
+
+  # Remove patients with unknown 1-year status
+  ml_data <- ml_data[!is.na(ml_data$survival_1year), ]
+  ml_data$survival_1year <- factor(ml_data$survival_1year)
+
   cat("Created binary outcome 'survival_1year':\n")
   print(table(ml_data$survival_1year))
 }

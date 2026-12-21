@@ -137,7 +137,7 @@ km_data <- data.frame(OS = clinical_df$OS, Censor = clinical_df$Censor, group = 
 fit_km <- survfit(Surv(OS, Censor) ~ group, data = km_data)
 
 # Use survminer to create a publication-ready KM plot.
-p_km_top_gene <- ggsurvplot(fit_km, data = km_data, pval = TRUE, risk.table = TRUE,
+p_km_top_gene <- ggsurvplot(fit_km, data = km_data, pval = TRUE, risk.table = TRUE, legend = "top",
                             title = paste("Survival by", top_gene$gene, "Expression"),
                             legend.labs = c("High", "Low"))
 print(p_km_top_gene)

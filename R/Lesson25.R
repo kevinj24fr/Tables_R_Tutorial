@@ -547,7 +547,7 @@ neural_km_plot <- ggsurvplot(
   data = aligned_clinical,
   pval = TRUE,
   conf.int = TRUE,
-  risk.table = TRUE,
+  risk.table = TRUE, legend = "top",
   title = "Neural Subtype vs Others: Survival Analysis",
   subtitle = "Does Hyperactivation Affect Prognosis?",
   xlab = "Time (days)",
