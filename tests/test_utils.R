@@ -83,3 +83,14 @@ test_that("ridge_cox matches the ridge penalty in coxph, also for large gene set
     expect_true(any(b != 0))
   }
 })
+
+test_that("CARE files are complete and use the stage recorded in GEO", {
+  s <- read.csv("Data/CARE/care_samples.csv", check.names = FALSE)
+  expect_equal(c(nrow(s), length(unique(s$Patient))), c(121, 59))
+  expect_equal(sum(s[-(1:4)]), 429305)
+  expect_equal(sum(s$Malignant), 246408)
+  expect_equal(sum(s$Timepoint == "T1" & s$Stage != "Primary"), 3)
+  pb <- readRDS("Data/CARE/care_pseudobulk.rds")
+  expect_true(is_count_matrix(pb$Malignant))
+  expect_equal(colnames(pb$Malignant), s$ID)
+})
